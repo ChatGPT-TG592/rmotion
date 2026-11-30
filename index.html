@@ -40,6 +40,8 @@
     </script>
 
     <style>
+        .micro-grid-overlay { background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 64px 64px; }
+
         :root {
             --glass-bg: rgba(255, 255, 255, 0.028);
             --glass-bg-hover: rgba(255, 255, 255, 0.065);
@@ -252,7 +254,7 @@
         <!-- Platinum/Indigo Refraction Glow (Bottom Left) -->
         <div class="ambient-orb-3 absolute bottom-[-5%] left-[20%] w-[480px] h-[480px] sm:w-[680px] sm:h-[680px] rounded-full bg-indigo-500/12 blur-[140px]"></div>
         <!-- Micro-Grid Overlay -->
-        <div class="absolute inset-0 opacity-[0.025]" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 64px 64px;"></div>
+        <div class="absolute inset-0 opacity-[0.025]" class="micro-grid-overlay"></div>
     </div>
 
     <!-- =========================================================
@@ -260,18 +262,18 @@
     ========================================================= -->
     <header class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 pt-4 sm:pt-5 pointer-events-none">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-            
+
             <!-- Brand Pill -->
             <button onclick="navigate('home')" class="pointer-events-auto glass-pill-bar px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full flex items-center gap-2.5 group focus:outline-none">
-                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center text-obsidian font-display font-extrabold text-xs tracking-tighter shadow-[0_0_16px_rgba(52,211,153,0.4)] group-hover:scale-105 transition-transform">
+                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center text-obsidian font-display font-extrabold text-xs tracking-tighter shadow-[0_0_16px_rgba(52,211,153,0.4)] group-hover:scale-105 transition-transform">
                     RM
-                </div>
-                <div class="text-left pr-1">
+                </span>
+                <span class="text-left pr-1">
                     <span class="font-display font-bold text-sm sm:text-base tracking-tight text-white block leading-none">
                         RINOR<span class="text-emerald-400">MOTION</span>
                     </span>
                     <span class="text-[10px] text-slate-400 tracking-wider uppercase hidden sm:block mt-0.5">Athletik · Reha · MedX</span>
-                </div>
+                </span>
             </button>
 
             <!-- Center Nav Pill -->
@@ -388,7 +390,7 @@
                         </li>
                         <li class="flex items-center gap-2.5">
                             <i data-lucide="phone" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-                            <a href="tel:+491788066349" class="hover:text-emerald-400 transition-colors">0178 8066349</a>
+                            <a href="tel:+491788066349" class="hover:text-emerald-400 transition-colors">0178&nbsp;8066349</a>
                         </li>
                         <li class="flex items-center gap-2.5">
                             <i data-lucide="mail" class="w-4 h-4 text-emerald-400 shrink-0"></i>
@@ -415,7 +417,7 @@
         <div class="liquid-glass rounded-[28px] max-w-xl w-full max-h-[82vh] flex flex-col overflow-hidden">
             <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
                 <h3 id="legal-title" class="font-display font-bold text-lg text-white">Impressum</h3>
-                <button onclick="closeLegal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 transition-colors">
+                <button type="button" aria-label="Schließen" onclick="closeLegal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 transition-colors">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -454,11 +456,11 @@
             // 1. STARTSEITE (HOME) WITH LIVE HEALTH ASSISTANT
             home: () => `
                 <div class="spatial-view max-w-6xl mx-auto px-4 sm:px-6 space-y-20 sm:space-y-28">
-                    
+
                     <!-- SPATIAL HERO -->
                     <section class="pt-4 sm:pt-8">
                         <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                            
+
                             <!-- Left: Typography & CTAs -->
                             <div class="lg:col-span-7 space-y-6">
                                 <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full liquid-glass text-xs font-medium text-slate-200">
@@ -546,7 +548,7 @@
                     <!-- INTERACTIVE LIVE FITNESS & HEALTH ASSISTANT (MEHRWERT / GEGENSEITIGKEIT) -->
                     <section id="live-assistant" class="liquid-glass rounded-[34px] p-6 sm:p-10 relative overflow-hidden">
                         <div class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
-                        
+
                         <div class="max-w-3xl mb-8 space-y-2">
                             <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-400/10 border border-cyan-400/25 text-cyan-300 text-xs font-semibold">
                                 <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
@@ -1205,7 +1207,7 @@
                     </section>
 
                     <section class="grid lg:grid-cols-12 gap-8 items-start">
-                        
+
                         <div class="lg:col-span-5 space-y-4">
                             <a href="https://wa.me/491788066349" target="_blank" rel="noopener" class="liquid-glass liquid-glass-interactive block rounded-[28px] p-6 border-emerald-400/35">
                                 <div class="relative z-10 flex items-center justify-between">
@@ -1214,7 +1216,7 @@
                                             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Schnellantwort
                                         </span>
                                         <h3 class="font-display font-bold text-xl text-white">WhatsApp Direktchat</h3>
-                                        <p class="text-xs text-slate-400">0178 8066349 · Sprach- oder Textnachricht</p>
+                                        <p class="text-xs text-slate-400">0178&nbsp;8066349 · Sprach- oder Textnachricht</p>
                                     </div>
                                     <div class="w-12 h-12 rounded-2xl bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center shrink-0">
                                         <i data-lucide="message-circle" class="w-6 h-6"></i>
@@ -1241,7 +1243,7 @@
                                         </div>
                                         <div>
                                             <div class="text-xs text-slate-400">Telefon</div>
-                                            <a href="tel:+491788066349" class="font-medium text-white hover:text-emerald-400 transition-colors">0178 8066349</a>
+                                            <a href="tel:+491788066349" class="font-medium text-white hover:text-emerald-400 transition-colors">0178&nbsp;8066349</a>
                                         </div>
                                     </div>
 
@@ -1615,14 +1617,14 @@
                 content.innerHTML = `
                     <p><strong class="text-white">Angaben gemäß § 5 TMG:</strong></p>
                     <p>Rinormotion · Inhaber: Rinor Maxhuni<br>Region Kreuztal / Siegen / Betzdorf / Marburg</p>
-                    <p><strong class="text-white">Kontakt:</strong><br>Telefon &amp; WhatsApp: 0178 8066349<br>E-Mail: kontakt@rinormotion.de</p>
+                    <p><strong class="text-white">Kontakt:</strong><br>Telefon &amp; WhatsApp: 0178&nbsp;8066349<br>E-Mail: kontakt@rinormotion.de</p>
                     <p><strong class="text-white">Schwerpunkte:</strong><br>Athletiktraining, Sportphysiotherapie, Leistungsdiagnostik, Betriebliche Gesundheitsförderung (Prevento &amp; ZS Health Management / MedX) sowie Personal Training.</p>
                 `;
             } else {
                 title.textContent = 'Datenschutzerklärung';
                 content.innerHTML = `
                     <p><strong class="text-white">1. Datenschutz auf einen Blick</strong><br>Ihre personenbezogenen Daten werden vertraulich und gemäß den gesetzlichen Datenschutzvorschriften (DSGVO) verarbeitet.</p>
-                    <p><strong class="text-white">2. Verantwortliche Stelle</strong><br>Rinormotion · Rinor Maxhuni · kontakt@rinormotion.de · 0178 8066349</p>
+                    <p><strong class="text-white">2. Verantwortliche Stelle</strong><br>Rinormotion · Rinor Maxhuni · kontakt@rinormotion.de · 0178&nbsp;8066349</p>
                     <p><strong class="text-white">3. Kontaktaufnahme</strong><br>Angaben aus dem Anfrageformular oder via WhatsApp werden ausschließlich zur Bearbeitung Ihrer Anfrage verwendet und nicht ohne Ihre Einwilligung an Dritte weitergegeben.</p>
                 `;
             }
