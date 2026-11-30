@@ -1,4 +1,4 @@
-# Contributing to RinoMotion
+# Contributing to Rinormotion
 
 Contributions are welcome from people authorized by the project maintainers. Before submitting code, please read [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md).
 
