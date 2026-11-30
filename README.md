@@ -13,4 +13,4 @@ RinoMotion is distributed under the project-specific **TeamGreis Proprietary Com
 - [NOTICE](NOTICE) — short rights notice
 - [CONTRIBUTING.md](CONTRIBUTING.md) — contribution requirements
 
-The license expressly authorizes Felix Greis, TeamGreis, and Rino Maxhuni to use, modify, distribute, and commercially exploit covered code. This permission does not transfer ownership of pre-existing code. See the full license for details.
+The license grants Felix Greis and TeamGreis the permissions described there. Subject to Rino Maxhuni's express acceptance, it is intended to guarantee him the same permissions—including commercial use, modification, and distribution—at least through 1 January 2028 (inclusive), and perpetually thereafter while its terms are respected. Felix Greis may voluntarily provide updates and improvements, which Rino may use under the license once made available. There is no obligation to develop, publish, deliver, or support updates. This permission does not transfer ownership of pre-existing code. See the full license for details.
