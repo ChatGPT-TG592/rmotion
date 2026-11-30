@@ -1,12 +1,12 @@
-# RinoMotion
+# rmotion
 
-Repository for the RinoMotion project.
+Repository for the rmotion project.
 
 Project website: https://sites.google.com/view/rinormotion
 
 ## Licensing
 
-RinoMotion is distributed under the project-specific **TeamGreis Proprietary Commercial License (TG-PCL-1.0)**.
+rmotion is distributed under the project-specific **TeamGreis Proprietary Commercial License (TG-PCL-1.0)**.
 
 - [LICENSE](LICENSE) — permissions and restrictions
 - [COPYRIGHT.md](COPYRIGHT.md) — ownership and attribution
