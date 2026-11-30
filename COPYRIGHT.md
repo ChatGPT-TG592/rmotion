@@ -13,7 +13,7 @@ TeamGreis is a team/project name, not necessarily a separate legal entity. Refer
 
 ## Permission for Rino Maxhuni
 
-Rino Maxhuni is an expressly authorized party under the TeamGreis Proprietary Commercial License (TG-PCL-1.0). That permission allows the activities described in the license, including use, modification, distribution, and commercial sale. It does not transfer ownership of pre-existing code to Rino Maxhuni.
+Rino Maxhuni is an expressly named intended licensee under the TeamGreis Proprietary Commercial License (TG-PCL-1.0). Subject to his express acceptance, the license is intended to guarantee him the permissions described there—including use, modification, distribution, and commercial sale—at least through 1 January 2028 (inclusive), and perpetually thereafter while its terms are respected. It does not transfer ownership of pre-existing code to Rino Maxhuni.
 
 ## Contributions
 
