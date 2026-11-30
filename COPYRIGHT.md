@@ -1,13 +1,13 @@
 # Copyright and ownership
 
-**Project:** RinoMotion  
+**Project:** rmotion  
 **Project team:** TeamGreis  
 **Project contact:** Felix Greis  
 **Project website:** https://sites.google.com/view/rinormotion
 
 ## Rights in the original project code
 
-Copyright and other intellectual-property rights in original RinoMotion code remain with the person or persons who created that code, or with a lawful successor or assignee. For code authored by Felix Greis and controlled by him, those rights remain with Felix Greis and are managed under the TeamGreis project designation.
+Copyright and other intellectual-property rights in original rmotion code remain with the person or persons who created that code, or with a lawful successor or assignee. For code authored by Felix Greis and controlled by him, those rights remain with Felix Greis and are managed under the TeamGreis project designation.
 
 TeamGreis is a team/project name, not necessarily a separate legal entity. References to TeamGreis in project notices identify the project and its authorized maintainers; they do not independently establish that a separate company owns copyright.
 

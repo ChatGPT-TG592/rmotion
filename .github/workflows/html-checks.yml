@@ -1,4 +1,4 @@
-name: HTML checks
+name: rmotion HTML checks
 
 on:
   pull_request:
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   validate-html:
-    name: Validate index.html
+    name: Validate rmotion index.html
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository

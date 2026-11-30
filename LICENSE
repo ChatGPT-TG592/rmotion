@@ -2,14 +2,14 @@
 
 **Version:** 1.0  
 **Effective date:** 30 November 2026  
-**Project:** RinoMotion  
+**Project:** rmotion  
 **Copyright notice:** See [COPYRIGHT.md](COPYRIGHT.md).
 
 > IMPORTANT: This is a project-specific proprietary license draft, not legal advice. It should be reviewed and signed by the relevant rights holders and parties before commercial reliance.
 
 ## 1. Definitions
 
-1. **"Code"** means the source code and object code of RinoMotion that is owned by, or for which the relevant rights have been validly licensed to, Felix Greis and/or TeamGreis, together with project documentation and other materials expressly identified as covered by this license.
+1. **"Code"** means the source code and object code of rmotion that is owned by, or for which the relevant rights have been validly licensed to, Felix Greis and/or TeamGreis, together with project documentation and other materials expressly identified as covered by this license.
 2. **"Rights Holders"** means Felix Greis and TeamGreis, to the extent each actually owns or controls the relevant rights. "TeamGreis" is a project/team designation and is not, by itself, a separate legal person.
 3. **"Authorized Parties"** means only:
    - Felix Greis;
@@ -40,7 +40,7 @@ The permissions above apply only to rights controlled by the Rights Holders. The
 
 ### 3.1 Voluntary updates by Felix Greis
 
-Felix Greis may, at his own discretion, create, improve, maintain, or publish updates, fixes, and new versions of RinoMotion. If Felix Greis voluntarily makes such an update available to Rino Maxhuni or publishes it as part of this RinoMotion project, the update is included in the Code covered by this license, and Rino Maxhuni may exercise the permissions in Section 3 in relation to that update, subject to any applicable third-party license terms.
+Felix Greis may, at his own discretion, create, improve, maintain, or publish updates, fixes, and new versions of rmotion. If Felix Greis voluntarily makes such an update available to Rino Maxhuni or publishes it as part of this rmotion project, the update is included in the Code covered by this license, and Rino Maxhuni may exercise the permissions in Section 3 in relation to that update, subject to any applicable third-party license terms.
 
 Felix Greis is not obliged by this license to develop, complete, publish, deliver, or continue providing any update, feature, maintenance, technical support, response time, or future version. The voluntary provision of one or more updates does not create an ongoing maintenance or support obligation and does not change the minimum license term in Section 7.
 
