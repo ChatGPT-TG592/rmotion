@@ -1,0 +1,88 @@
+# TeamGreis Proprietary Commercial License (TG-PCL-1.0)
+
+**Version:** 1.0  
+**Effective date:** 30 November 2026  
+**Project:** RinoMotion  
+**Copyright notice:** See [COPYRIGHT.md](COPYRIGHT.md).
+
+> IMPORTANT: This is a project-specific proprietary license draft, not legal advice. It should be reviewed and signed by the relevant rights holders and parties before commercial reliance.
+
+## 1. Definitions
+
+1. **"Code"** means the source code and object code of RinoMotion that is owned by, or for which the relevant rights have been validly licensed to, Felix Greis and/or TeamGreis, together with project documentation and other materials expressly identified as covered by this license.
+2. **"Rights Holders"** means Felix Greis and TeamGreis, to the extent each actually owns or controls the relevant rights. "TeamGreis" is a project/team designation and is not, by itself, a separate legal person.
+3. **"Authorized Parties"** means only:
+   - Felix Greis;
+   - TeamGreis, meaning the project/team operated by Felix Greis and persons acting with his authorization; and
+   - Rino Maxhuni.
+4. **"Contribution"** means a modification, addition, or other material submitted or created for the project by a person other than the relevant Rights Holder.
+5. **"Derivative Work"** means a work based on or incorporating the Code, including modified versions.
+
+## 2. Ownership and reservation of rights
+
+1. The Code and all rights in it remain with their respective Rights Holders. This license does not sell, assign, transfer, or otherwise convey ownership of the Code to an Authorized Party.
+2. In particular, Rino Maxhuni receives permissions to use the Code under this license, but does not acquire ownership of the pre-existing Code or the Rights Holders' copyright.
+3. All rights not expressly granted in this license are reserved by the relevant Rights Holders.
+4. Copyright authorship and ownership of Contributions are determined by applicable law and the facts of their creation. This license does not purport to transfer rights in a Contribution that its author does not own or have authority to license. Any assignment or exclusive transfer of rights in Contributions must be agreed separately in a legally effective written agreement.
+
+## 3. License grant to Authorized Parties
+
+Subject to this license, the Rights Holders grant each Authorized Party a worldwide, perpetual, non-exclusive, royalty-free license, for the duration of the relevant rights, to:
+
+- access, run, execute, and use the Code for private, internal, educational, and commercial purposes;
+- inspect, copy, reproduce, and store the Code;
+- modify, adapt, translate, port, integrate, and create Derivative Works;
+- compile, package, host, offer, market, distribute, publish, and otherwise make the Code and Derivative Works available;
+- sell, license, rent, provide as a service, or otherwise commercially exploit the Code and Derivative Works; and
+- authorize customers and end users to use copies or services supplied by an Authorized Party, to the extent reasonably necessary for that supply and subject to the ownership and attribution provisions of this license.
+
+The permissions above apply only to rights controlled by the Rights Holders. They do not override third-party licenses or grant rights in third-party materials.
+
+## 4. Conditions
+
+Every Authorized Party exercising the license must:
+
+1. retain existing copyright, attribution, and license notices in source distributions, where technically reasonable;
+2. include a copy of this license with any redistribution of the Code or a Derivative Work in source form;
+3. clearly identify substantial modifications made by that party, without implying that the Rights Holders authored those modifications;
+4. not remove or falsify notices identifying the Rights Holders or claim ownership of pre-existing Code; and
+5. ensure that any customer or end-user terms do not purport to transfer ownership of the Rights Holders' pre-existing Code.
+
+An Authorized Party may charge fees and set commercial terms for its own products, services, support, hosting, or distributions. No payment is owed to the Rights Holders solely because an Authorized Party exercises the permissions granted here, unless the parties separately agree otherwise in writing.
+
+## 5. No general public license
+
+This is not an open-source or public license. No person other than an Authorized Party receives permission to use, modify, distribute, or commercially exploit the Code merely by receiving a copy, viewing the repository, or accessing the project website.
+
+An Authorized Party may supply copies to customers or end users under Section 3, but may not represent that the Code is generally available under an unrestricted public license or grant third parties broader rights than the Authorized Party is permitted to grant.
+
+## 6. Contributions and third-party components
+
+1. A Contribution remains subject to the rights of its author or other lawful rights holder unless those rights are separately transferred in writing.
+2. By submitting a Contribution, the contributor confirms that they have the right to submit it and identify any third-party code, assets, or dependencies included in it.
+3. No Contribution is automatically assigned to Felix Greis or TeamGreis by this license. The parties should execute a separate contributor agreement if exclusive rights or assignment are intended.
+4. Components governed by third-party licenses remain governed by those licenses. Their notices and license terms take precedence where applicable.
+
+## 7. Term and termination
+
+This license is effective when the relevant Rights Holder grants it. It is perpetual and may not be revoked for convenience while an Authorized Party complies with its terms, subject to mandatory applicable law.
+
+If an Authorized Party materially breaches this license and fails to remedy the breach within 30 days after receiving written notice describing it, the relevant Rights Holder may terminate that party's license. Termination does not affect rights that cannot legally be terminated or rights already granted to downstream customers for copies lawfully supplied before termination, provided those customers comply with their applicable terms.
+
+## 8. Disclaimer and limitation of liability
+
+To the maximum extent permitted by applicable law, the Code is provided "as is", without warranties that it is error-free, fit for a particular purpose, secure, or non-infringing. Nothing in this license excludes or limits liability where such exclusion or limitation is prohibited by law, including liability for intent, gross negligence, injury to life, body or health, or mandatory statutory liability.
+
+## 9. Governing law and jurisdiction
+
+This license is governed by the laws of the Federal Republic of Germany, excluding conflict-of-law rules. Where legally permissible, the courts at the Rights Holder's place of residence or registered office shall have jurisdiction. Mandatory consumer and other statutory jurisdiction rules remain unaffected.
+
+## 10. Entire agreement and changes
+
+This document states the license terms for the Code covered by it. Changes or additional grants must be made in writing by the relevant Rights Holder and the affected Authorized Party. If a provision is invalid, the remaining provisions remain effective; the invalid provision shall be replaced by a valid provision that most closely reflects its intended purpose.
+
+---
+
+**Rights Holder contact:** Felix Greis / TeamGreis  
+**Project website:** https://sites.google.com/view/rinormotion  
+**Repository:** https://github.com/teamgreis/rmotion
