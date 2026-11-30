@@ -11,9 +11,9 @@ Copyright and other intellectual-property rights in original rmotion code remain
 
 TeamGreis is a team/project name, not necessarily a separate legal entity. References to TeamGreis in project notices identify the project and its authorized maintainers; they do not independently establish that a separate company owns copyright.
 
-## Permission for Rino Maxhuni
+## Permission for Rinor Maxhuni
 
-Rino Maxhuni is an expressly named intended licensee under the TeamGreis Proprietary Commercial License (TG-PCL-1.0). Subject to his express acceptance, the license is intended to guarantee him the permissions described there—including use, modification, distribution, and commercial sale—at least through 1 January 2028 (inclusive), and perpetually thereafter while its terms are respected. Felix Greis may voluntarily make updates and improvements available to Rino Maxhuni; there is no obligation to create, publish, deliver, or support updates. The license does not transfer ownership of pre-existing code to Rino Maxhuni.
+Rinor Maxhuni is an expressly named intended licensee under the TeamGreis Proprietary Commercial License (TG-PCL-1.0). Subject to his express acceptance, the license is intended to guarantee him the permissions described there—including use, modification, distribution, and commercial sale—at least through 1 January 2028 (inclusive), and perpetually thereafter while its terms are respected. Felix Greis may voluntarily make updates and improvements available to Rinor Maxhuni; there is no obligation to create, publish, deliver, or support updates. The license does not transfer ownership of pre-existing code to Rinor Maxhuni.
 
 ## Contributions
 
