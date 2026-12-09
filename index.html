@@ -5,40 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Rinormotion — Athletik, Reha &amp; Performance | Liquid Glass Edition</title>
     <meta name="form-endpoint" content="https://formspree.io/f/your-form-id">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Plus Jakarta Sans (SF Pro / Apple System Fallback) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Local CSS (Tailwind compiled) -->
+    <link rel="stylesheet" href="/dist/styles.css">
+    <!-- Local Icons -->
+    <script src="/dist/inline-icons.js" defer></script>
 
     <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Inter"', 'sans-serif'],
-                        display: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        obsidian: '#090A0F',
-                        platinum: '#E2E8F0',
-                        mint: {
-                            400: '#34D399',
-                            500: '#10B981',
-                        },
-                        cyan: {
-                            400: '#22D3EE',
-                            500: '#06B6D4',
-                        }
-                    }
-                }
-            }
-        }
-
         // Route configuration with metadata for SEO and browser history
         const routeConfig = {
             home: {
@@ -168,7 +140,7 @@
                 }
             }
 
-            lucide.createIcons();
+            renderIcons();
             bindSpecularGlassTracking();
             window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
         }
@@ -181,6 +153,22 @@
                 navigate(link.dataset.route);
             }
         });
+
+        // Inline icon renderer (replaces lucide.createIcons)
+        function renderIcons(root = document) {
+            if (!window.InlineIcons) return;
+            root.querySelectorAll('[data-lucide]').forEach(el => {
+                const name = el.getAttribute('data-lucide');
+                const svg = window.InlineIcons[name];
+                if (svg) {
+                    // Preserve classes and attributes
+                    const classes = el.className;
+                    const style = el.style.cssText;
+                    const ariaHidden = el.getAttribute('aria-hidden');
+                    el.outerHTML = svg.replace('<svg ', `<svg class="${classes}" style="${style}" ${ariaHidden ? `aria-hidden="${ariaHidden}"` : ''} `);
+                }
+            });
+        }
 
         // Reduced motion preference
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1670,7 +1658,7 @@
                 descElem.textContent = `Mentoring direkt durch Rinor Maxhuni mit Praxiseinsätzen und fairer Honorar-Vergütung für ${assistantState.level}e Coaches.`;
                 actionElem.innerHTML = `<button onclick="navigate('trainer-werden')" class="glass-btn-primary w-full py-3 rounded-full text-xs font-bold flex items-center justify-center gap-2"><span>Karriere entdecken</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>`;
             }
-            lucide.createIcons();
+            renderIcons(actionElem);
         }
 
         // =========================================================
@@ -1783,7 +1771,7 @@
                     if (statusRegion) {
                         statusRegion.textContent = 'Anfrage erfolgreich übermittelt. Rinor Maxhuni meldet sich zeitnah bei Ihnen zurück.';
                     }
-                    lucide.createIcons();
+                    renderIcons();
                 } else {
                     throw new Error(`Serverfehler: ${response.status}`);
                 }
@@ -1798,7 +1786,7 @@
                 if (statusRegion) {
                     statusRegion.textContent = 'Fehler beim Senden. Bitte versuchen Sie es erneut oder kontaktieren Sie uns direkt per WhatsApp/Telefon.';
                 }
-                lucide.createIcons();
+                renderIcons(submitBtn);
             });
         }
 
@@ -1850,7 +1838,7 @@
 
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            renderIcons(modal);
         }
 
         function closeLegal() {
