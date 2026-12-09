@@ -137,15 +137,15 @@
                 }
             });
 
-            // Update Mobile Dock Active
+            // Update Mobile Dock Active (tabs pattern)
             document.querySelectorAll('.mobile-dock-btn').forEach(btn => {
                 if (btn.dataset.route === route) {
                     btn.classList.add('bg-white/15', 'text-emerald-300', 'shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]');
-                    btn.setAttribute('aria-current', 'page');
+                    btn.setAttribute('aria-selected', 'true');
                     btn.classList.remove('text-slate-400');
                 } else {
                     btn.classList.remove('bg-white/15', 'text-emerald-300', 'shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]');
-                    btn.removeAttribute('aria-current');
+                    btn.setAttribute('aria-selected', 'false');
                     btn.classList.add('text-slate-400');
                 }
             });
@@ -170,20 +170,22 @@
 
             lucide.createIcons();
             bindSpecularGlassTracking();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
         }
 
-        // Handle browser back/forward
-        window.addEventListener('popstate', (event) => {
-            if (event.state && event.state.route) {
-                activeRoute = event.state.route;
-                renderRoute(event.state.route);
-            } else {
-                // Fallback: parse from URL
-                const route = parseRouteFromUrl();
-                activeRoute = route;
-                renderRoute(route);
+        // Delegated click handler for navigation links (anchors with data-route)
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('[data-route]');
+            if (link && (link.tagName === 'A' || link.tagName === 'BUTTON')) {
+                e.preventDefault();
+                navigate(link.dataset.route);
             }
+        });
+
+        // Reduced motion preference
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
+            prefersReducedMotion = e.matches;
         });
     </script>
 
@@ -386,9 +388,59 @@
         ::-webkit-scrollbar-track { background: #090A0F; }
         ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24); }
+
+        /* Accessibility: Skip link */
+        .skip-link {
+            position: absolute;
+            top: -100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border-top);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            z-index: 9999;
+            transition: top 0.2s ease;
+        }
+        .skip-link:focus {
+            top: 1rem;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.5);
+        }
+
+        /* Accessibility: Focus visible */
+        :focus:not(:focus-visible) { outline: none; }
+        :focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.6);
+        }
+
+        /* Accessibility: Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+            .spatial-view { animation: none; }
+            .animate-pulse { animation: none; }
+        }
+
+        /* Accessibility: High contrast focus for nav pills */
+        .nav-pill:focus-visible,
+        .mobile-dock-btn:focus-visible {
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.6), inset 0 1px 0 rgba(255,255,255,0.3);
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col relative selection:bg-emerald-400 selection:text-obsidian">
+
+    <!-- Skip to main content link -->
+    <a href="#app-viewport" class="skip-link">Zum Hauptinhalt springen</a>
 
     <!-- =========================================================
          FIXED AMBIENT ATMOSPHERIC BACKGROUND (LIGHT REFRACTION)
@@ -426,14 +478,14 @@
 
             <!-- Center Nav Pill -->
             <nav id="desktop-nav" class="hidden lg:flex pointer-events-auto glass-pill-bar p-1.5 rounded-full items-center gap-1" aria-label="Hauptnavigation">
-                <button onclick="navigate('home')" data-route="home" class="nav-pill px-4 py-2 rounded-full text-xs font-medium transition-all duration-300">Start</button>
-                <button onclick="navigate('vereine')" data-route="vereine" class="nav-pill px-4 py-2 rounded-full text-xs font-medium transition-all duration-300">Vereine</button>
-                <button onclick="navigate('firmen')" data-route="firmen" class="nav-pill px-4 py-2 rounded-full text-xs font-medium transition-all duration-300">Firmen &amp; MedX</button>
-                <button onclick="navigate('personal-training')" data-route="personal-training" class="nav-pill px-4 py-2 rounded-full text-xs font-medium transition-all duration-300">1:1 Coaching</button>
-                <button onclick="navigate('trainer-werden')" data-route="trainer-werden" class="nav-pill px-4 py-2 rounded-full text-xs font-medium transition-all duration-300 flex items-center gap-1.5">
+                <a href="/" data-route="home" class="nav-pill px-4 py-2 rounded-full text-xs font-medium transition-all duration-300">Start</a>
+                <a href="/vereine" data-route="vereine" class="nav-pill px-4 py-2 rounded-full text-xs font-medium transition-all duration-300">Vereine</a>
+                <a href="/firmen" data-route="firmen" class="nav-pill px-4 py-2 rounded-full text-xs font-medium transition-all duration-300">Firmen &amp; MedX</a>
+                <a href="/personal-training" data-route="personal-training" class="nav-pill px-4 py-2 rounded-full text-xs font-medium transition-all duration-300">1:1 Coaching</a>
+                <a href="/trainer-werden" data-route="trainer-werden" class="nav-pill px-4 py-2 rounded-full text-xs font-medium transition-all duration-300 flex items-center gap-1.5">
                     <span>Trainer werden</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                </button>
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true"></span>
+                </a>
             </nav>
 
             <!-- Right CTA Pill -->
@@ -453,27 +505,27 @@
          MOBILE THUMB-FRIENDLY FLOATING GLASS DOCK (Bottom)
     ========================================================= -->
     <nav class="lg:hidden fixed bottom-3 left-3 right-3 z-50 pointer-events-none" aria-label="Mobile Navigation">
-        <div class="pointer-events-auto glass-pill-bar rounded-[26px] p-1.5 max-w-md mx-auto grid grid-cols-5 gap-1">
-            <button onclick="navigate('home')" data-route="home" class="mobile-dock-btn flex flex-col items-center justify-center py-2 px-1 rounded-[20px] transition-all">
-                <i data-lucide="compass" class="w-4 h-4 mb-0.5"></i>
+        <div class="pointer-events-auto glass-pill-bar rounded-[26px] p-1.5 max-w-md mx-auto grid grid-cols-5 gap-1" role="tablist">
+            <a href="/" data-route="home" class="mobile-dock-btn flex flex-col items-center justify-center py-2 px-1 rounded-[20px] transition-all" role="tab" aria-selected="false">
+                <i data-lucide="compass" class="w-4 h-4 mb-0.5" aria-hidden="true"></i>
                 <span class="text-[10px] font-medium tracking-tight">Start</span>
-            </button>
-            <button onclick="navigate('vereine')" data-route="vereine" class="mobile-dock-btn flex flex-col items-center justify-center py-2 px-1 rounded-[20px] transition-all">
-                <i data-lucide="trophy" class="w-4 h-4 mb-0.5"></i>
+            </a>
+            <a href="/vereine" data-route="vereine" class="mobile-dock-btn flex flex-col items-center justify-center py-2 px-1 rounded-[20px] transition-all" role="tab" aria-selected="false">
+                <i data-lucide="trophy" class="w-4 h-4 mb-0.5" aria-hidden="true"></i>
                 <span class="text-[10px] font-medium tracking-tight">Vereine</span>
-            </button>
-            <button onclick="navigate('firmen')" data-route="firmen" class="mobile-dock-btn flex flex-col items-center justify-center py-2 px-1 rounded-[20px] transition-all">
-                <i data-lucide="building-2" class="w-4 h-4 mb-0.5"></i>
+            </a>
+            <a href="/firmen" data-route="firmen" class="mobile-dock-btn flex flex-col items-center justify-center py-2 px-1 rounded-[20px] transition-all" role="tab" aria-selected="false">
+                <i data-lucide="building-2" class="w-4 h-4 mb-0.5" aria-hidden="true"></i>
                 <span class="text-[10px] font-medium tracking-tight">Firmen</span>
-            </button>
-            <button onclick="navigate('personal-training')" data-route="personal-training" class="mobile-dock-btn flex flex-col items-center justify-center py-2 px-1 rounded-[20px] transition-all">
-                <i data-lucide="activity" class="w-4 h-4 mb-0.5"></i>
+            </a>
+            <a href="/personal-training" data-route="personal-training" class="mobile-dock-btn flex flex-col items-center justify-center py-2 px-1 rounded-[20px] transition-all" role="tab" aria-selected="false">
+                <i data-lucide="activity" class="w-4 h-4 mb-0.5" aria-hidden="true"></i>
                 <span class="text-[10px] font-medium tracking-tight">1:1 PT</span>
-            </button>
-            <button onclick="navigate('trainer-werden')" data-route="trainer-werden" class="mobile-dock-btn flex flex-col items-center justify-center py-2 px-1 rounded-[20px] transition-all">
-                <i data-lucide="graduation-cap" class="w-4 h-4 mb-0.5"></i>
+            </a>
+            <a href="/trainer-werden" data-route="trainer-werden" class="mobile-dock-btn flex flex-col items-center justify-center py-2 px-1 rounded-[20px] transition-all" role="tab" aria-selected="false">
+                <i data-lucide="graduation-cap" class="w-4 h-4 mb-0.5" aria-hidden="true"></i>
                 <span class="text-[10px] font-medium tracking-tight">Karriere</span>
-            </button>
+            </a>
         </div>
     </nav>
 
