@@ -1,0 +1,22 @@
+# robots.txt for Rinormotion
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://rinormotion.de/sitemap.xml
+
+# Host
+Host: https://rinormotion.de
+
+# Crawl-delay (optional, be polite)
+Crawl-delay: 10
+
+# Disallow admin/private paths (none currently)
+# Disallow: /admin/
+# Disallow: /private/
+# Disallow: /api/
+
+# Allow all static assets
+Allow: /dist/
+Allow: /assets/
+Allow: /images/
