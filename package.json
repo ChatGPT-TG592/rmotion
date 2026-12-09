@@ -1,0 +1,25 @@
+{
+  "name": "rmotion",
+  "version": "1.0.0",
+  "description": "Rinormotion - Athletik, Reha & Performance",
+  "private": true,
+  "scripts": {
+    "validate:html": "html-validate index.html",
+    "test:a11y": "node axe-audit.js",
+    "test:e2e": "playwright test",
+    "lighthouse": "lhci autorun",
+    "check:links": "linkinator index.html --skip \"mailto:,tel:,wa.me\" --recurse"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.45.0",
+    "@lhci/cli": "^0.13.0",
+    "axe-core": "^4.9.0",
+    "html-validate": "^10.0.0",
+    "linkinator": "^5.0.0",
+    "puppeteer": "^22.0.0",
+    "serve": "^14.2.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
