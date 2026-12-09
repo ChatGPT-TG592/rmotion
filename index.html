@@ -37,6 +37,153 @@
                 }
             }
         }
+
+        // Route configuration with metadata for SEO and browser history
+        const routeConfig = {
+            home: {
+                title: 'Rinormotion — Athletik, Reha & Performance | Liquid Glass Edition',
+                description: 'Ganzheitliche Sportwissenschaft & Sportphysiotherapie unter der Leitung von Rinor Maxhuni. Maßgeschneiderte Systeme für Sportvereine, zukunftsorientierte Unternehmen und 1:1 Performance.',
+                canonical: '/'
+            },
+            vereine: {
+                title: 'Vereine & Mannschaften — Athletik, Diagnostik & Prävention | Rinormotion',
+                description: 'Sportwissenschaftliche Athletik- & Schnelligkeitstraining, objektive Leistungsdiagnostik sowie strukturierte Verletzungsprävention (Return-to-Play) für Fußball, Handball, Basketball & Leichtathletik.',
+                canonical: '/vereine'
+            },
+            firmen: {
+                title: 'Firmen & Corporate Health — BGM, MedX & Active Breaks | Rinormotion',
+                description: 'Modernes Betriebliches Gesundheitsmanagement für Arbeitgeber: Medizinisches MedX-Rückenkonzept direkt vor Ort, Active Breaks, Ergonomie-Coaching & Krankenkassen-finanzierte Präventionskurse.',
+                canonical: '/firmen'
+            },
+            'personal-training': {
+                title: '1:1 Personal Training & Sportphysiotherapie | Rinormotion',
+                description: 'Kompromisslose Einzelbetreuung für ambitionierte Athleten, Führungskräfte und Klienten nach Verletzungen. Return-to-Sport, Maximalkraft, Schmerzfreiheit & Mobility.',
+                canonical: '/personal-training'
+            },
+            'trainer-werden': {
+                title: 'Trainer werden — Karriere & Academy im Rinormotion Netzwerk',
+                description: 'Für Sportstudierende, Physiotherapeuten und ambitionierte Coaches: Direktes Mentoring durch Rinor Maxhuni, Praxiseinsätze bei Vereinen & Firmen sowie flexible Honorar- und Minijob-Modelle.',
+                canonical: '/trainer-werden'
+            },
+            kontakt: {
+                title: 'Kontakt & Projektanfrage | Rinormotion',
+                description: 'Direkter Kontakt zu Rinor Maxhuni. Wähle dein Thema – das Formular passt sich automatisch an. WhatsApp, Telefon, E-Mail oder Projektanfrage.',
+                canonical: '/kontakt'
+            }
+        };
+
+        // Parse route from URL (supports both hash and clean URLs)
+        function parseRouteFromUrl() {
+            const path = window.location.pathname.replace(/^\//, '') || 'home';
+            const hash = window.location.hash.replace(/^#/, '');
+            // Priority: hash > pathname > default
+            const route = hash || path;
+            return routeConfig[route] ? route : 'home';
+        }
+
+        // Update document title, meta description, and canonical URL
+        function updateDocumentMeta(route) {
+            const config = routeConfig[route] || routeConfig.home;
+            document.title = config.title;
+            
+            let descMeta = document.querySelector('meta[name="description"]');
+            if (!descMeta) {
+                descMeta = document.createElement('meta');
+                descMeta.name = 'description';
+                document.head.appendChild(descMeta);
+            }
+            descMeta.content = config.description;
+
+            let canonicalLink = document.querySelector('link[rel="canonical"]');
+            if (!canonicalLink) {
+                canonicalLink = document.createElement('link');
+                canonicalLink.rel = 'canonical';
+                document.head.appendChild(canonicalLink);
+            }
+            canonicalLink.href = window.location.origin + config.canonical;
+        }
+
+        // Navigate with History API support
+        function navigate(route, pushState = true) {
+            if (!views[route]) route = 'home';
+            activeRoute = route;
+
+            if (pushState) {
+                const config = routeConfig[route] || routeConfig.home;
+                const url = config.canonical === '/' ? '/' : config.canonical;
+                history.pushState({ route }, '', url);
+            }
+
+            updateDocumentMeta(route);
+            renderRoute(route);
+        }
+
+        // Render route content and update UI
+        function renderRoute(route) {
+            const viewport = document.getElementById('app-viewport');
+            viewport.innerHTML = views[route]();
+
+            // Update Desktop Nav Active
+            document.querySelectorAll('.nav-pill').forEach(pill => {
+                if (pill.dataset.route === route) {
+                    pill.classList.add('bg-white/15', 'text-white', 'shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]');
+                    pill.setAttribute('aria-current', 'page');
+                    pill.classList.remove('text-slate-400', 'hover:text-white');
+                } else {
+                    pill.classList.remove('bg-white/15', 'text-white', 'shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]');
+                    pill.removeAttribute('aria-current');
+                    pill.classList.add('text-slate-400', 'hover:text-white');
+                }
+            });
+
+            // Update Mobile Dock Active
+            document.querySelectorAll('.mobile-dock-btn').forEach(btn => {
+                if (btn.dataset.route === route) {
+                    btn.classList.add('bg-white/15', 'text-emerald-300', 'shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]');
+                    btn.setAttribute('aria-current', 'page');
+                    btn.classList.remove('text-slate-400');
+                } else {
+                    btn.classList.remove('bg-white/15', 'text-emerald-300', 'shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]');
+                    btn.removeAttribute('aria-current');
+                    btn.classList.add('text-slate-400');
+                }
+            });
+
+            // Focus management: move focus to main content after navigation
+            const mainContent = document.querySelector('main[id="app-viewport"] > .spatial-view, main[id="app-viewport"] > section, main[id="app-viewport"] > div');
+            if (mainContent) {
+                mainContent.setAttribute('tabindex', '-1');
+                mainContent.focus({ preventScroll: true });
+            }
+
+            if (route === 'home') {
+                updateAssistantUI();
+            } else if (route === 'kontakt') {
+                selectContextPill(selectedInquiryTopic);
+                if (selectedPackageNote) {
+                    const msgBox = document.getElementById('inquiry-message-box');
+                    if (msgBox) msgBox.value = selectedPackageNote;
+                    selectedPackageNote = '';
+                }
+            }
+
+            lucide.createIcons();
+            bindSpecularGlassTracking();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Handle browser back/forward
+        window.addEventListener('popstate', (event) => {
+            if (event.state && event.state.route) {
+                activeRoute = event.state.route;
+                renderRoute(event.state.route);
+            } else {
+                // Fallback: parse from URL
+                const route = parseRouteFromUrl();
+                activeRoute = route;
+                renderRoute(route);
+            }
+        });
     </script>
 
     <style>
@@ -1473,53 +1620,8 @@
         }
 
         // =========================================================
-        // NAVIGATION & ROUTER CONTROLLER
+        // HELPER FUNCTIONS (called from inline onclick handlers)
         // =========================================================
-        function navigate(route) {
-            if (!views[route]) route = 'home';
-            activeRoute = route;
-
-            const viewport = document.getElementById('app-viewport');
-            viewport.innerHTML = views[route]();
-
-            // Update Desktop Nav Active
-            document.querySelectorAll('.nav-pill').forEach(pill => {
-                if (pill.dataset.route === route) {
-                    pill.classList.add('bg-white/15', 'text-white', 'shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]');
-                    pill.classList.remove('text-slate-400', 'hover:text-white');
-                } else {
-                    pill.classList.remove('bg-white/15', 'text-white', 'shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]');
-                    pill.classList.add('text-slate-400', 'hover:text-white');
-                }
-            });
-
-            // Update Mobile Dock Active
-            document.querySelectorAll('.mobile-dock-btn').forEach(btn => {
-                if (btn.dataset.route === route) {
-                    btn.classList.add('bg-white/15', 'text-emerald-300', 'shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]');
-                    btn.classList.remove('text-slate-400');
-                } else {
-                    btn.classList.remove('bg-white/15', 'text-emerald-300', 'shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]');
-                    btn.classList.add('text-slate-400');
-                }
-            });
-
-            if (route === 'home') {
-                updateAssistantUI();
-            } else if (route === 'kontakt') {
-                selectContextPill(selectedInquiryTopic);
-                if (selectedPackageNote) {
-                    const msgBox = document.getElementById('inquiry-message-box');
-                    if (msgBox) msgBox.value = selectedPackageNote;
-                    selectedPackageNote = '';
-                }
-            }
-
-            lucide.createIcons();
-            bindSpecularGlassTracking();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
         function openInquiry(topic, prefillNote = '') {
             selectedInquiryTopic = topic;
             selectedPackageNote = prefillNote;
@@ -1606,7 +1708,9 @@
             });
         }
 
-        // Legal Modal
+        // =========================================================
+        // LEGAL MODAL
+        // =========================================================
         function openLegal(type) {
             const modal = document.getElementById('legal-modal');
             const title = document.getElementById('legal-title');
@@ -1642,7 +1746,10 @@
 
         // Init on load
         window.addEventListener('DOMContentLoaded', () => {
-            navigate('home');
+            const initialRoute = parseRouteFromUrl();
+            activeRoute = initialRoute;
+            updateDocumentMeta(initialRoute);
+            renderRoute(initialRoute);
         });
     </script>
 </body>
