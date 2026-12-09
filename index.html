@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Rinormotion — Athletik, Reha &amp; Performance | Liquid Glass Edition</title>
+    <meta name="form-endpoint" content="https://formspree.io/f/your-form-id">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Plus Jakarta Sans (SF Pro / Apple System Fallback) -->
@@ -1426,7 +1427,8 @@
                                 </div>
                             </div>
 
-                            <form id="glass-inquiry-form" onsubmit="submitInquiryForm(event)" class="space-y-4">
+                            <form id="glass-inquiry-form" onsubmit="submitInquiryForm(event)" class="space-y-4" novalidate>
+                                <div id="form-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
                                 <div class="grid sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-xs font-medium text-slate-300 mb-1.5">Name *</label>
@@ -1680,11 +1682,72 @@
             }
         }
 
+        // Form endpoint configuration (set via meta tag or fallback to Formspree)
+        const FORM_ENDPOINT = (() => {
+            const meta = document.querySelector('meta[name="form-endpoint"]');
+            return meta ? meta.content : 'https://formspree.io/f/your-form-id';
+        })();
+
         function submitInquiryForm(e) {
             e.preventDefault();
-            document.getElementById('glass-inquiry-form').classList.add('hidden');
-            document.getElementById('inquiry-confirmation').classList.remove('hidden');
-            lucide.createIcons();
+            const form = document.getElementById('glass-inquiry-form');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const statusRegion = document.getElementById('form-status');
+            
+            // Collect form data
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            data._topic = selectedInquiryTopic;
+            data._timestamp = new Date().toISOString();
+            data._url = window.location.href;
+
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <svg class="animate-spin -ml-1 mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>Wird gesendet…</span>
+            `;
+            
+            // Announce to screen readers
+            if (statusRegion) {
+                statusRegion.textContent = 'Formular wird gesendet...';
+            }
+
+            fetch(FORM_ENDPOINT, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => {
+                if (response.ok) {
+                    form.classList.add('hidden');
+                    document.getElementById('inquiry-confirmation').classList.remove('hidden');
+                    if (statusRegion) {
+                        statusRegion.textContent = 'Anfrage erfolgreich übermittelt. Rinor Maxhuni meldet sich zeitnah bei Ihnen zurück.';
+                    }
+                    lucide.createIcons();
+                } else {
+                    throw new Error(`Serverfehler: ${response.status}`);
+                }
+            })
+            .catch(err => {
+                console.error('Form submission error:', err);
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `
+                    <span>Anfrage absenden</span>
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                `;
+                if (statusRegion) {
+                    statusRegion.textContent = 'Fehler beim Senden. Bitte versuchen Sie es erneut oder kontaktieren Sie uns direkt per WhatsApp/Telefon.';
+                }
+                lucide.createIcons();
+            });
         }
 
         function resetInquiryForm() {
