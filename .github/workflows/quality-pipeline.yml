@@ -1,0 +1,242 @@
+name: rmotion Quality Pipeline
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "404.html"
+      - ".github/workflows/**"
+      - "package.json"
+      - "package-lock.json"
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "404.html"
+      - ".github/workflows/**"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+
+concurrency:
+  group: quality-pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  html-validate:
+    name: Validate HTML
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npx --yes html-validate@10 index.html
+
+  accessibility:
+    name: Accessibility (axe-core)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm ci --ignore-scripts 2>/dev/null || npm install --ignore-scripts axe-core@4 puppeteer@22
+      - name: Run axe-core accessibility audit
+        run: |
+          cat > axe-audit.js << 'EOF'
+          const puppeteer = require('puppeteer');
+          const axeCore = require('axe-core');
+
+          (async () => {
+            const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+            const page = await browser.newPage();
+            await page.goto('file://' + process.cwd() + '/index.html', { waitUntil: 'networkidle0' });
+            await page.waitForTimeout(1000);
+            const axeSource = await page.evaluate(() => axeCore.source);
+            await page.addScriptTag({ content: axeSource });
+            const results = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2aa', 'wcag21aa', 'best-practice'] } }));
+            await browser.close();
+
+            const violations = results.violations;
+            if (violations.length > 0) {
+              console.log('::error::Accessibility violations found:');
+              violations.forEach(v => {
+                console.log(`  [${v.impact}] ${v.help} (${v.nodes.length} nodes)`);
+                v.nodes.slice(0, 3).forEach(n => console.log(`    -> ${n.target.join(' ')}`));
+              });
+              process.exit(1);
+            } else {
+              console.log('✓ No accessibility violations (WCAG 2.1 AA)');
+            }
+          })();
+          EOF
+          node axe-audit.js
+
+  playwright:
+    name: Browser Tests (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: npm ci --ignore-scripts 2>/dev/null || npm install --ignore-scripts @playwright/test@1.45
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright tests
+        run: |
+          cat > playwright.config.js << 'EOF'
+          module.exports = {
+            testDir: '.',
+            timeout: 30000,
+            use: { baseURL: 'file://' + process.cwd() + '/', headless: true },
+            projects: [{ name: 'chromium', use: { ...require('@playwright/test').devices['Desktop Chrome'] } }]
+          };
+          EOF
+          cat > index.spec.js << 'EOF'
+          const { test, expect } = require('@playwright/test');
+
+          test.describe('rmotion SPA', () => {
+            test('loads home route', async ({ page }) => {
+              await page.goto('index.html');
+              await expect(page.locator('#app-viewport')).toBeVisible();
+              await expect(page).toHaveTitle(/Rinormotion/);
+            });
+
+            test('navigates to all routes via History API', async ({ page }) => {
+              await page.goto('index.html');
+              const routes = ['vereine', 'firmen', 'personal-training', 'trainer-werden', 'kontakt'];
+              for (const route of routes) {
+                await page.click(`[data-route="${route}"]`);
+                await expect(page).toHaveURL(new RegExp(route));
+                await expect(page.locator('#app-viewport')).toBeVisible();
+              }
+            });
+
+            test('browser back/forward works', async ({ page }) => {
+              await page.goto('index.html');
+              await page.click('[data-route="vereine"]');
+              await expect(page).toHaveURL(/vereine/);
+              await page.goBack();
+              await expect(page).toHaveURL(/\/$/);
+            });
+
+            test('form submits (mocked)', async ({ page }) => {
+              await page.goto('index.html');
+              await page.click('[data-route="kontakt"]');
+              await page.fill('input[placeholder="Vor- und Nachname"]', 'Test User');
+              await page.fill('input[placeholder="name@domain.de"]', 'test@example.com');
+              await page.fill('input[placeholder="0170 1234567"]', '01701234567');
+              await page.fill('input[placeholder="z. B. Kreuztal, Siegen"]', 'Kreuztal');
+              await page.fill('textarea#inquiry-message-box', 'Test message');
+              await page.click('button[type="submit"]');
+              await expect(page.locator('#inquiry-confirmation')).toBeVisible({ timeout: 5000 });
+            });
+
+            test('skip link works', async ({ page }) => {
+              await page.goto('index.html');
+              await page.keyboard.press('Tab');
+              await expect(page.locator('.skip-link')).toBeFocused();
+            });
+
+            test('focus visible on nav', async ({ page }) => {
+              await page.goto('index.html');
+              await page.keyboard.press('Tab');
+              await page.keyboard.press('Tab');
+              const focused = await page.evaluate(() => document.activeElement.tagName);
+              expect(['A', 'BUTTON']).toContain(focused);
+            });
+          });
+          EOF
+          npx playwright test --reporter=line
+
+  lighthouse:
+    name: Lighthouse CI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Lighthouse CI
+        run: npm install -g @lhci/cli@0.13
+      - name: Build/serve static site
+        run: |
+          npx serve -s . -l 8080 &
+          sleep 3
+      - name: Run Lighthouse CI
+        run: |
+          cat > lighthouserc.json << 'EOF'
+          {
+            "ci": {
+              "collect": {
+                "url": ["http://localhost:8080/index.html"],
+                "numberOfRuns": 1,
+                "settings": {
+                  "headless": true,
+                  "preset": "desktop",
+                  "staticDistDir": "./"
+                }
+              },
+              "assert": {
+                "assertions": {
+                  "categories:performance": ["error", { "minScore": 0.8 }],
+                  "categories:accessibility": ["error", { "minScore": 0.9 }],
+                  "categories:best-practices": ["error", { "minScore": 0.8 }],
+                  "categories:seo": ["error", { "minScore": 0.8 }]
+                }
+              },
+              "upload": { "target": "temporary-public-storage" }
+            }
+          }
+          EOF
+          lhci autorun
+
+  link-check:
+    name: Link Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check links
+        run: |
+          npm install -g linkinator@5
+          linkinator index.html --skip "mailto:,tel:,wa.me" --recurse --concurrency 10
+
+  security:
+    name: Security & Dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy.sarif'
+      - name: Upload Trivy results
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: 'trivy.sarif'
+      - name: Check for unpinned CDN dependencies
+        run: |
+          if grep -q "cdn.tailwindcss.com" index.html; then
+            echo "::warning::Unpinned Tailwind CDN detected"
+          fi
+          if grep -q "unpkg.com/lucide@latest" index.html; then
+            echo "::warning::Unpinned Lucide CDN detected"
+          fi
+          if grep -q "fonts.googleapis.com" index.html; then
+            echo "::warning::External Google Fonts detected (privacy/performance)"
+          fi
