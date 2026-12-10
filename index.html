@@ -5,10 +5,65 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Rinormotion — Athletik, Reha &amp; Performance | Liquid Glass Edition</title>
     <meta name="form-endpoint" content="https://formspree.io/f/your-form-id">
-    <!-- Local CSS (Tailwind compiled) -->
-    <link rel="stylesheet" href="/dist/styles.css">
-    <!-- Local Icons -->
+
+    <!-- Performance: Resource Hints -->
+    <link rel="preconnect" href="https://formspree.io" crossorigin>
+    <link rel="dns-prefetch" href="https://wa.me">
+    <link rel="dns-prefetch" href="https://www.instagram.com">
+    <link rel="dns-prefetch" href="https://www.linkedin.com">
+
+    <!-- Performance: Preload critical assets -->
+    <link rel="preload" href="/dist/styles.css" as="style">
+    <link rel="preload" href="/dist/inline-icons.js" as="script">
+
+    <!-- Performance: Critical CSS inlined, full CSS loaded async -->
+    <style>
+/* Critical CSS - Above-the-fold styles inlined for fastest FCP/LCP */
+*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}
+:root{--glass-bg:rgba(255,255,255,.028);--glass-bg-hover:rgba(255,255,255,.065);--glass-border-top:rgba(255,255,255,.22);--glass-border-left:rgba(255,255,255,.14);--glass-border-bottom:rgba(255,255,255,.04);--glass-border-right:rgba(255,255,255,.06)}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,:before,:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",sans-serif;background:#090A0F;color:#E2E8F0;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.skip-link{position:absolute;top:-100%;left:50%;transform:translateX(-50%);background:var(--glass-bg);border:1px solid var(--glass-border-top);color:#fff;padding:.75rem 1.5rem;border-radius:9999px;font-weight:600;font-size:.875rem;z-index:9999;transition:top .2s ease}
+.skip-link:focus{top:1rem;outline:none;box-shadow:0 0 0 3px rgba(52,211,153,.5)}
+:focus:not(:focus-visible){outline:none}
+:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(52,211,153,.6)}
+.nav-pill:focus-visible,.mobile-dock-btn:focus-visible{box-shadow:0 0 0 3px rgba(52,211,153,.6),inset 0 1px 0 rgba(255,255,255,.3)}
+.glass-pill-bar{background:linear-gradient(180deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,.02) 100%);border-top:1px solid rgba(255,255,255,.18);border-left:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.04);border-right:1px solid rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(255,255,255,.03),0 8px 32px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.04);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}
+.liquid-glass{background:linear-gradient(145deg,rgba(255,255,255,.05) 0%,rgba(255,255,255,.015) 100%);border-top:1px solid rgba(255,255,255,.22);border-left:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.04);border-right:1px solid rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.02),0 12px 40px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.03);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%)}
+.liquid-glass-interactive{position:relative;transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s ease}
+.liquid-glass-interactive:before{content:"";position:absolute;inset:0;background:radial-gradient(450px circle at var(--mouse-x,50%) var(--mouse-y,50%),rgba(52,211,153,.12),rgba(34,211,238,.06) 40%,transparent 75%);opacity:0;transition:opacity .35s ease;pointer-events:none;z-index:1}
+.liquid-glass-interactive:hover:before{opacity:1}
+.liquid-glass-interactive:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(255,255,255,.03),0 20px 50px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08),0 0 30px rgba(52,211,153,.15)}
+.spatial-view{animation:spatialEnter .42s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes spatialEnter{0%{opacity:0;transform:translateY(14px) scale(.988);filter:blur(5px)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@media (prefers-reduced-motion:reduce){.spatial-view{animation:none}.animate-pulse{animation:none}}
+.glass-btn-primary{background:linear-gradient(135deg,#34D399 0%,#10B981 50%,#059669 100%);border:1px solid rgba(255,255,255,.15);color:#090A0F;font-weight:700;transition:all .2s cubic-bezier(.16,1,.3,1);box-shadow:0 4px 16px rgba(16,185,129,.35),inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px rgba(255,255,255,.05)}
+.glass-btn-secondary{background:linear-gradient(145deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,.015) 100%);border:1px solid rgba(255,255,255,.12);color:#fff;transition:all .2s cubic-bezier(.16,1,.3,1)}
+.glass-input{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);color:#E2E8F0;transition:all .2s ease}
+.glass-input:focus{outline:none;background:rgba(255,255,255,.06);border-color:rgba(52,211,153,.55);box-shadow:0 0 0 3px rgba(52,211,153,.15)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+    <link rel="stylesheet" href="/dist/styles.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="/dist/styles.css"></noscript>
+
+    <!-- Local Icons (deferred) -->
     <script src="/dist/inline-icons.js" defer></script>
+
+    <!-- Performance: Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then((reg) => {
+                        console.log('SW registered:', reg.scope);
+                    })
+                    .catch((err) => {
+                        console.log('SW registration failed:', err);
+                    });
+            });
+        }
+    </script>
 
     <script>
         // Route configuration with metadata for SEO and browser history
@@ -58,7 +113,7 @@
         function updateDocumentMeta(route) {
             const config = routeConfig[route] || routeConfig.home;
             document.title = config.title;
-            
+
             let descMeta = document.querySelector('meta[name="description"]');
             if (!descMeta) {
                 descMeta = document.createElement('meta');
@@ -424,6 +479,48 @@
             box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.6), inset 0 1px 0 rgba(255,255,255,0.3);
         }
     </style>
+
+    <!-- Performance: Web Vitals Monitoring -->
+    <script>
+        // Lightweight Web Vitals tracking (no external dependency)
+        function sendVital(name, value, id) {
+            const data = { name, value: Math.round(value), id, url: location.href, ts: Date.now() };
+            if (navigator.sendBeacon) {
+                navigator.sendBeacon('/api/vitals', JSON.stringify(data));
+            } else {
+                fetch('/api/vitals', { method: 'POST', body: JSON.stringify(data), keepalive: true });
+            }
+        }
+
+        // LCP
+        new PerformanceObserver((list) => {
+            const entries = list.getEntries();
+            const last = entries[entries.length - 1];
+            sendVital('LCP', last.startTime, last.id);
+        }).observe({ type: 'largest-contentful-paint', buffered: true });
+
+        // FID
+        new PerformanceObserver((list) => {
+            const entries = list.getEntries();
+            entries.forEach((entry) => sendVital('FID', entry.processingStart - entry.startTime, entry.id));
+        }).observe({ type: 'first-input', buffered: true });
+
+        // CLS
+        let clsValue = 0;
+        new PerformanceObserver((list) => {
+            const entries = list.getEntries();
+            entries.forEach((entry) => {
+                if (!entry.hadRecentInput) clsValue += entry.value;
+            });
+            sendVital('CLS', clsValue, 'cls');
+        }).observe({ type: 'layout-shift', buffered: true });
+
+        // TTFB
+        new PerformanceObserver((list) => {
+            const entries = list.getEntries();
+            entries.forEach((entry) => sendVital('TTFB', entry.responseStart - entry.requestStart, entry.id));
+        }).observe({ type: 'navigation', buffered: true });
+    </script>
 </head>
 <body class="min-h-screen flex flex-col relative selection:bg-emerald-400 selection:text-obsidian">
 
@@ -1733,7 +1830,7 @@
             const form = document.getElementById('glass-inquiry-form');
             const submitBtn = form.querySelector('button[type="submit"]');
             const statusRegion = document.getElementById('form-status');
-            
+
             // Collect form data
             const formData = new FormData(form);
             const data = Object.fromEntries(formData.entries());
@@ -1750,7 +1847,7 @@
                 </svg>
                 <span>Wird gesendet…</span>
             `;
-            
+
             // Announce to screen readers
             if (statusRegion) {
                 statusRegion.textContent = 'Formular wird gesendet...';
