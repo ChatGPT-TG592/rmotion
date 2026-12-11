@@ -1,97 +1,79 @@
-// Service Worker for rmotion - Cache-first strategy for static assets
-const CACHE_NAME = 'rmotion-v1';
+const CACHE_NAME = 'rmotion-v2';
+const CACHE_PREFIX = 'rmotion-';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/404.html',
   '/dist/styles.css',
   '/dist/inline-icons.js',
-  '/dist/critical.css',
-  '/sitemap.xml',
-  '/robots.txt',
 ];
 
-// Install: cache static assets
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS.map(url => new Request(url, { credentials: 'same-origin' })));
-    })
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(STATIC_ASSETS))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
-// Activate: clean old caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames
-          .filter((name) => name !== CACHE_NAME)
-          .map((name) => caches.delete(name))
-      );
-    })
+    caches
+      .keys()
+      .then((cacheNames) =>
+        Promise.all(
+          cacheNames
+            .filter(
+              (name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME
+            )
+            .map((name) => caches.delete(name))
+        )
+      )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// Fetch: cache-first for static assets, network-first for HTML
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  
-  // Skip non-GET requests
-  if (request.method !== 'GET') return;
-  
-  // Skip external requests
-  if (url.origin !== location.origin) return;
-  
-  // HTML pages: network-first (for fresh content)
-  if (request.headers.get('accept')?.includes('text/html')) {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request))
-    );
-    return;
-  }
-  
-  // Static assets: cache-first
-  if (url.pathname.startsWith('/dist/') || 
-      url.pathname.endsWith('.css') || 
-      url.pathname.endsWith('.js') ||
-      url.pathname.endsWith('.xml') ||
-      url.pathname.endsWith('.txt')) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((response) => {
-          if (response.ok) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        });
-      })
-    );
-    return;
-  }
-  
-  // Default: network-first
-  event.respondWith(
-    fetch(request).catch(() => caches.match(request))
-  );
-});
 
-// Message handler for skipWaiting
-self.addEventListener('message', (event) => {
-  if (event.data === 'skipWaiting') {
-    self.skipWaiting();
-  }
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+
+  const isHtml = request.headers.get('accept')?.includes('text/html');
+  const isStaticAsset =
+    url.pathname.startsWith('/dist/') ||
+    /\.(?:css|js|xml|txt)$/.test(url.pathname);
+
+  if (!isHtml && !isStaticAsset) return;
+
+  event.respondWith(
+    fetch(request, { cache: 'no-cache' })
+      .then((response) => {
+        if (response.ok && response.type === 'basic') {
+          const responseToCache = response.clone();
+          return caches
+            .open(CACHE_NAME)
+            .then((cache) => cache.put(request, responseToCache))
+            .then(() => response)
+            .catch((error) => {
+              console.warn('Could not update cached asset:', error);
+              return response;
+            });
+        }
+        return response;
+      })
+      .catch(async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(request);
+        if (cached) return cached;
+
+        if (isHtml) {
+          const appShell = await cache.match('/index.html');
+          if (appShell) return appShell;
+        }
+
+        return Response.error();
+      })
+  );
 });

@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Rinormotion — Athletik, Reha &amp; Performance | Liquid Glass Edition</title>
-    <meta name="form-endpoint" content="https://formspree.io/f/your-form-id">
 
     <!-- Performance: Resource Hints -->
     <link rel="preconnect" href="https://formspree.io" crossorigin>
@@ -30,6 +29,11 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
 :focus-visible{outline:none;box-shadow:0 0 0 3px rgba(52,211,153,.6)}
 .nav-pill:focus-visible,.mobile-dock-btn:focus-visible{box-shadow:0 0 0 3px rgba(52,211,153,.6),inset 0 1px 0 rgba(255,255,255,.3)}
 .nav-pill,.mobile-dock-btn{color:#e2e8f0}
+.header-brand{background:#020617}
+.header-brand-badge{color:#020617}
+.header-brand-name{color:#fff}
+.header-brand-accent{color:#6ee7b7}
+.header-brand-subtitle{color:#cbd5e1}
 .glass-pill-bar{background:linear-gradient(180deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,.02) 100%);border-top:1px solid rgba(255,255,255,.18);border-left:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.04);border-right:1px solid rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(255,255,255,.03),0 8px 32px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.04);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}
 .liquid-glass{background:linear-gradient(145deg,rgba(255,255,255,.05) 0%,rgba(255,255,255,.015) 100%);border-top:1px solid rgba(255,255,255,.22);border-left:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.04);border-right:1px solid rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.02),0 12px 40px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.03);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%)}
 .liquid-glass-interactive{position:relative;transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s ease}
@@ -54,13 +58,59 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
     <!-- Performance: Service Worker Registration -->
     <script>
         if ('serviceWorker' in navigator) {
+            let hadServiceWorkerController = Boolean(navigator.serviceWorker.controller);
+            let isReloadingForUpdate = false;
+
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!hadServiceWorkerController) {
+                    hadServiceWorkerController = true;
+                    return;
+                }
+
+                const hasFormDraft = Array.from(
+                    document.querySelectorAll('#glass-inquiry-form input, #glass-inquiry-form textarea, #glass-inquiry-form select')
+                ).some((field) => {
+                    if (field.tagName === 'SELECT') return field.selectedIndex > 0;
+                    return field.value.trim() !== '';
+                });
+
+                if (hasFormDraft) {
+                    if (document.getElementById('service-worker-update-notice')) return;
+                    const notice = document.createElement('div');
+                    notice.id = 'service-worker-update-notice';
+                    notice.setAttribute('role', 'status');
+                    notice.className = 'fixed bottom-20 left-4 right-4 z-[100] mx-auto max-w-lg rounded-2xl border border-white/20 bg-slate-950 p-4 text-sm text-white shadow-2xl';
+
+                    const message = document.createElement('p');
+                    message.textContent = 'Eine neue Version ist verfügbar. Aktualisiere nach dem Senden deiner Anfrage.';
+                    notice.appendChild(message);
+
+                    const updateButton = document.createElement('button');
+                    updateButton.type = 'button';
+                    updateButton.className = 'mt-3 rounded-full bg-emerald-300 px-4 py-2 font-semibold text-slate-950';
+                    updateButton.textContent = 'Jetzt aktualisieren';
+                    updateButton.addEventListener('click', () => window.location.reload());
+                    notice.appendChild(updateButton);
+
+                    document.body.appendChild(notice);
+                    return;
+                }
+
+                if (!isReloadingForUpdate) {
+                    isReloadingForUpdate = true;
+                    window.location.reload();
+                }
+            });
+
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js')
+                navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
                     .then((reg) => {
-                        console.log('SW registered:', reg.scope);
+                        return reg.update().then(() => {
+                            console.log('Service worker update check complete:', reg.scope);
+                        });
                     })
                     .catch((err) => {
-                        console.log('SW registration failed:', err);
+                        console.error('Service worker registration/update failed:', err);
                     });
             });
         }
@@ -550,15 +600,15 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
 
             <!-- Brand Pill -->
-            <button onclick="navigate('home')" style="background:#020617" class="pointer-events-auto glass-pill-bar px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full flex items-center gap-2.5 group focus:outline-none">
-                <span style="color:#020617" class="w-8 h-8 rounded-full bg-emerald-300 flex items-center justify-center text-obsidian font-display font-extrabold text-xs tracking-tighter shadow-[0_0_16px_rgba(52,211,153,0.4)] group-hover:scale-105 transition-transform">
+            <button onclick="navigate('home')" class="header-brand pointer-events-auto glass-pill-bar px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full flex items-center gap-2.5 group focus:outline-none">
+                <span class="header-brand-badge w-8 h-8 rounded-full bg-emerald-300 flex items-center justify-center text-obsidian font-display font-extrabold text-xs tracking-tighter shadow-[0_0_16px_rgba(52,211,153,0.4)] group-hover:scale-105 transition-transform">
                     RM
                 </span>
                 <span class="text-left pr-1">
-                    <span style="color:#ffffff" class="font-display font-bold text-sm sm:text-base tracking-tight text-white block leading-none">
-                        RINOR<span style="color:#6ee7b7" class="text-emerald-300">MOTION</span>
+                    <span class="header-brand-name font-display font-bold text-sm sm:text-base tracking-tight text-white block leading-none">
+                        RINOR<span class="header-brand-accent text-emerald-300">MOTION</span>
                     </span>
-                    <span style="color:#cbd5e1" class="text-[10px] text-slate-300 tracking-wider uppercase hidden sm:block mt-0.5">Athletik · Reha · MedX</span>
+                    <span class="header-brand-subtitle text-[10px] text-slate-300 tracking-wider uppercase hidden sm:block mt-0.5">Athletik · Reha · MedX</span>
                 </span>
             </button>
 
@@ -656,7 +706,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
 
                 <!-- Navigation Links -->
                 <div class="lg:col-span-3 space-y-3">
-                    <h4 class="font-display font-semibold text-xs uppercase tracking-widest text-slate-400">Bereiche</h4>
+                    <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-slate-400">Bereiche</h3>
                     <ul class="space-y-2 text-sm text-slate-300">
                         <li><button onclick="navigate('home')" class="hover:text-emerald-400 transition-colors">Startseite</button></li>
                         <li><button onclick="navigate('vereine')" class="hover:text-emerald-400 transition-colors">Vereine &amp; Teams</button></li>
@@ -668,7 +718,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
 
                 <!-- Region & Contact -->
                 <div class="lg:col-span-4 space-y-3">
-                    <h4 class="font-display font-semibold text-xs uppercase tracking-widest text-slate-400">Standort &amp; Kontakt</h4>
+                    <h3 class="font-display font-semibold text-xs uppercase tracking-widest text-slate-400">Standort &amp; Kontakt</h3>
                     <ul class="space-y-2.5 text-sm text-slate-300">
                         <li class="flex items-center gap-2.5">
                             <i data-lucide="map-pin" class="w-4 h-4 text-emerald-400 shrink-0"></i>
@@ -1076,7 +1126,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                             <div class="w-11 h-11 rounded-2xl bg-emerald-400/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center">
                                 <i data-lucide="zap" class="w-5 h-5"></i>
                             </div>
-                            <h3 class="font-display font-bold text-xl text-white">Athletik- &amp; Schnelligkeitstraining</h3>
+                            <h2 class="font-display font-bold text-xl text-white">Athletik- &amp; Schnelligkeitstraining</h2>
                             <p class="text-sm text-slate-400 leading-relaxed">
                                 Sportartspezifische Antrittsschnelligkeit, Richtungswechsel (Agility), Explosivkraft und Rumpfstabilität – direkt auf eurem Trainingsgelände integriert.
                             </p>
@@ -1086,7 +1136,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                             <div class="w-11 h-11 rounded-2xl bg-cyan-400/15 border border-cyan-400/30 text-cyan-300 flex items-center justify-center">
                                 <i data-lucide="shield-check" class="w-5 h-5"></i>
                             </div>
-                            <h3 class="font-display font-bold text-xl text-white">Verletzungsprävention &amp; Return-to-Play</h3>
+                            <h2 class="font-display font-bold text-xl text-white">Verletzungsprävention &amp; Return-to-Play</h2>
                             <p class="text-sm text-slate-400 leading-relaxed">
                                 Gezielte Reduktion von Muskel- und Bandverletzungen durch neuromuskuläre Kontrolle sowie strukturierte Wiedereingliederung nach Verletzungspausen.
                             </p>
@@ -1096,7 +1146,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                             <div class="w-11 h-11 rounded-2xl bg-teal-400/15 border border-teal-400/30 text-teal-300 flex items-center justify-center">
                                 <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
                             </div>
-                            <h3 class="font-display font-bold text-xl text-white">Leistungsdiagnostik &amp; Saisonvorbereitung</h3>
+                            <h2 class="font-display font-bold text-xl text-white">Leistungsdiagnostik &amp; Saisonvorbereitung</h2>
                             <p class="text-sm text-slate-400 leading-relaxed">
                                 Lichtschranken-Sprints, Sprungkraft- und Motorik-Checks mit individuellen Auswertungsbögen für Spieler, Eltern und Trainerteam.
                             </p>
@@ -1201,7 +1251,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                                 <i data-lucide="cpu" class="w-5 h-5"></i>
                             </div>
                             <div class="text-[11px] font-semibold uppercase tracking-wider text-cyan-400">ZS Health Management</div>
-                            <h3 class="font-display font-bold text-xl text-white">MedX Rückenkonzept</h3>
+                            <h2 class="font-display font-bold text-xl text-white">MedX Rückenkonzept</h2>
                             <p class="text-sm text-slate-400 leading-relaxed">
                                 Isolierte Kräftigung der tiefliegenden wirbelsäulennahen Muskulatur mit exakter Kraftdiagnostik – mobil direkt in eure Firmenräume gebracht.
                             </p>
@@ -1212,7 +1262,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                                 <i data-lucide="timer" class="w-5 h-5"></i>
                             </div>
                             <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">§ 20 SGB V · Prevento</div>
-                            <h3 class="font-display font-bold text-xl text-white">Active Breaks &amp; Firmenfitness</h3>
+                            <h2 class="font-display font-bold text-xl text-white">Active Breaks &amp; Firmenfitness</h2>
                             <p class="text-sm text-slate-400 leading-relaxed">
                                 Aktivierungseinheiten gegen sitzende Tätigkeit und mentale Ermüdung – zu 100 % über die gesetzlichen Krankenkassen finanzierbar.
                             </p>
@@ -1223,7 +1273,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                                 <i data-lucide="heart-pulse" class="w-5 h-5"></i>
                             </div>
                             <div class="text-[11px] font-semibold uppercase tracking-wider text-teal-300">Prävention &amp; Kultur</div>
-                            <h3 class="font-display font-bold text-xl text-white">Ergonomie &amp; Stressresilienz</h3>
+                            <h2 class="font-display font-bold text-xl text-white">Ergonomie &amp; Stressresilienz</h2>
                             <p class="text-sm text-slate-400 leading-relaxed">
                                 Praxisnahe Arbeitsplatz-Analysen, Atem- &amp; Regenerationstechniken sowie Gesundheits-Checks zur langfristigen Reduktion von Fehlzeiten.
                             </p>
@@ -1305,7 +1355,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                                 <div class="w-11 h-11 rounded-2xl bg-emerald-400/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center">
                                     <i data-lucide="refresh-cw" class="w-5 h-5"></i>
                                 </div>
-                                <h3 class="font-display font-bold text-xl text-white">Return-to-Sport nach Verletzung</h3>
+                                <h2 class="font-display font-bold text-xl text-white">Return-to-Sport nach Verletzung</h2>
                                 <p class="text-sm text-slate-400 leading-relaxed">
                                     Die entscheidende Brücke zwischen klassischer Physiotherapie und voller Wettkampfbelastung (z. B. nach Kreuzband- oder Muskelverletzungen).
                                 </p>
@@ -1320,7 +1370,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                                 <div class="w-11 h-11 rounded-2xl bg-cyan-400/15 border border-cyan-400/30 text-cyan-300 flex items-center justify-center">
                                     <i data-lucide="flame" class="w-5 h-5"></i>
                                 </div>
-                                <h3 class="font-display font-bold text-xl text-white">Maximalkraft &amp; Athletik</h3>
+                                <h2 class="font-display font-bold text-xl text-white">Maximalkraft &amp; Athletik</h2>
                                 <p class="text-sm text-slate-400 leading-relaxed">
                                     Messbare Steigerung von Explosivität, Sprintgeschwindigkeit, Körperkomposition und funktioneller Stärke mit periodisierten Plänen.
                                 </p>
@@ -1335,7 +1385,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                                 <div class="w-11 h-11 rounded-2xl bg-teal-400/15 border border-teal-400/30 text-teal-300 flex items-center justify-center">
                                     <i data-lucide="feather" class="w-5 h-5"></i>
                                 </div>
-                                <h3 class="font-display font-bold text-xl text-white">Schmerzfreiheit &amp; Mobility</h3>
+                                <h2 class="font-display font-bold text-xl text-white">Schmerzfreiheit &amp; Mobility</h2>
                                 <p class="text-sm text-slate-400 leading-relaxed">
                                     Nachhaltige Auflösung von Rücken-, Schulter- und Hüftbeschwerden durch gezielte Gelenkzentrierung, Faszienarbeit und aktive Beweglichkeit.
                                 </p>
@@ -1414,7 +1464,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                             <div class="w-11 h-11 rounded-2xl bg-indigo-400/15 border border-indigo-400/30 text-indigo-300 flex items-center justify-center">
                                 <i data-lucide="compass" class="w-5 h-5"></i>
                             </div>
-                            <h3 class="font-display font-bold text-xl text-white">Direktes Mentoring durch Rinor</h3>
+                            <h2 class="font-display font-bold text-xl text-white">Direktes Mentoring durch Rinor</h2>
                             <p class="text-sm text-slate-400 leading-relaxed">
                                 Einweisung in unsere Diagnostik-, Athletik- und MedX-Protokolle sowie persönliche Unterstützung bei § 20 SGB V Präventions-Zertifizierungen.
                             </p>
@@ -1424,7 +1474,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                             <div class="w-11 h-11 rounded-2xl bg-emerald-400/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center">
                                 <i data-lucide="layers" class="w-5 h-5"></i>
                             </div>
-                            <h3 class="font-display font-bold text-xl text-white">Praxis bei Vereinen &amp; Firmen</h3>
+                            <h2 class="font-display font-bold text-xl text-white">Praxis bei Vereinen &amp; Firmen</h2>
                             <p class="text-sm text-slate-400 leading-relaxed">
                                 Abwechslungsreiche Projekte von Nachwuchs-Leistungsdiagnostik auf dem Sportplatz bis zu betrieblichen Gesundheitskursen in Unternehmen.
                             </p>
@@ -1434,7 +1484,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                             <div class="w-11 h-11 rounded-2xl bg-cyan-400/15 border border-cyan-400/30 text-cyan-300 flex items-center justify-center">
                                 <i data-lucide="clock" class="w-5 h-5"></i>
                             </div>
-                            <h3 class="font-display font-bold text-xl text-white">Flexible Einsatzmodelle</h3>
+                            <h2 class="font-display font-bold text-xl text-white">Flexible Einsatzmodelle</h2>
                             <p class="text-sm text-slate-400 leading-relaxed">
                                 Perfekt kombinierbar mit Studium oder Hauptberuf: Einsätze auf Honorarbasis oder als Minijob mit fairer, transparenter Vergütung.
                             </p>
@@ -1501,7 +1551,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                                         <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
                                             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Schnellantwort
                                         </span>
-                                        <h3 class="font-display font-bold text-xl text-white">WhatsApp Direktchat</h3>
+                                        <h2 class="font-display font-bold text-xl text-white">WhatsApp Direktchat</h2>
                                         <p class="text-xs text-slate-400">0178&nbsp;8066349 · Sprach- oder Textnachricht</p>
                                     </div>
                                     <div class="w-12 h-12 rounded-2xl bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center shrink-0">
@@ -1511,7 +1561,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                             </a>
 
                             <div class="liquid-glass rounded-[28px] p-6 sm:p-7 space-y-5">
-                                <h3 class="font-display font-bold text-base text-white">Standort &amp; Erreichbarkeit</h3>
+                                <h2 class="font-display font-bold text-base text-white">Standort &amp; Erreichbarkeit</h2>
                                 <div class="space-y-4 text-sm">
                                     <div class="flex items-start gap-3.5">
                                         <div class="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 text-emerald-400 flex items-center justify-center shrink-0">
@@ -1565,35 +1615,35 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                                 </div>
                             </div>
 
-                            <form id="glass-inquiry-form" onsubmit="submitInquiryForm(event)" class="space-y-4" novalidate>
+                            <form id="glass-inquiry-form" onsubmit="submitInquiryForm(event)" class="space-y-4">
                                 <div id="form-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
                                 <div class="grid sm:grid-cols-2 gap-4">
                                     <div>
-                                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Name *</label>
-                                        <input type="text" required placeholder="Vor- und Nachname" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                                        <label for="inquiry-name" class="block text-xs font-medium text-slate-300 mb-1.5">Name *</label>
+                                        <input id="inquiry-name" name="name" type="text" required placeholder="Vor- und Nachname" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-medium text-slate-300 mb-1.5">E-Mail *</label>
-                                        <input type="email" required placeholder="name@domain.de" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                                        <label for="inquiry-email" class="block text-xs font-medium text-slate-300 mb-1.5">E-Mail *</label>
+                                        <input id="inquiry-email" name="email" type="email" required placeholder="name@domain.de" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
                                     </div>
                                 </div>
 
                                 <div class="grid sm:grid-cols-2 gap-4">
                                     <div>
-                                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Telefon / WhatsApp *</label>
-                                        <input type="tel" required placeholder="0170 1234567" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                                        <label for="inquiry-phone" class="block text-xs font-medium text-slate-300 mb-1.5">Telefon / WhatsApp *</label>
+                                        <input id="inquiry-phone" name="phone" type="tel" required placeholder="0170 1234567" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Ort / Stadt *</label>
-                                        <input type="text" required placeholder="z. B. Kreuztal, Siegen" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
+                                        <label for="inquiry-city" class="block text-xs font-medium text-slate-300 mb-1.5">Ort / Stadt *</label>
+                                        <input id="inquiry-city" name="city" type="text" required placeholder="z. B. Kreuztal, Siegen" class="glass-input w-full px-4 py-3 rounded-2xl text-sm">
                                     </div>
                                 </div>
 
                                 <div id="context-dynamic-fields" class="p-4 sm:p-5 rounded-2xl bg-white/[0.02] border border-white/10 space-y-4"></div>
 
                                 <div>
-                                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Nachricht / Details</label>
-                                    <textarea id="inquiry-message-box" rows="3" placeholder="Beschreibe kurz dein Ziel oder deinen Wunschzeitraum..." class="glass-input w-full px-4 py-3 rounded-2xl text-sm"></textarea>
+                                    <label for="inquiry-message-box" class="block text-xs font-medium text-slate-300 mb-1.5">Nachricht / Details</label>
+                                    <textarea id="inquiry-message-box" name="message" rows="3" placeholder="Beschreibe kurz dein Ziel oder deinen Wunschzeitraum..." class="glass-input w-full px-4 py-3 rounded-2xl text-sm"></textarea>
                                 </div>
 
                                 <button type="submit" class="glass-btn-primary w-full py-4 rounded-full font-display font-bold text-sm flex items-center justify-center gap-2 mt-2">
@@ -1601,6 +1651,11 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                                     <i data-lucide="send" class="w-4 h-4"></i>
                                 </button>
                             </form>
+
+                            <div id="form-email-fallback" role="status" class="hidden mt-4 p-4 rounded-2xl border border-amber-300/30 bg-amber-300/10 text-sm text-slate-200">
+                                <p>Der Online-Versand ist noch nicht eingerichtet. Bitte sende deine Anfrage per E-Mail.</p>
+                                <a id="form-email-link" class="inline-flex mt-3 rounded-full bg-emerald-300 px-4 py-2 font-semibold text-slate-950" href="mailto:kontakt@rinormotion.de">E-Mail verfassen</a>
+                            </div>
 
                             <div id="inquiry-confirmation" class="hidden p-6 rounded-3xl bg-emerald-400/10 border border-emerald-400/30 space-y-3 text-center">
                                 <div class="w-12 h-12 rounded-full bg-emerald-400/20 text-emerald-300 flex items-center justify-center mx-auto">
@@ -1627,12 +1682,12 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
             verein: `
                 <div class="grid sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Vereinsname *</label>
-                        <input type="text" required placeholder="z. B. FC Kreuztal" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                        <label for="inquiry-organization" class="block text-xs font-medium text-slate-300 mb-1.5">Vereinsname *</label>
+                        <input id="inquiry-organization" name="organization" type="text" required placeholder="z. B. FC Kreuztal" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Sportart</label>
-                        <select class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                        <label for="inquiry-sport" class="block text-xs font-medium text-slate-300 mb-1.5">Sportart</label>
+                        <select id="inquiry-sport" name="sport" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
                             <option>Fußball</option>
                             <option>Handball</option>
                             <option>Basketball</option>
@@ -1644,12 +1699,12 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
             firma: `
                 <div class="grid sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Unternehmen *</label>
-                        <input type="text" required placeholder="Firmenname" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                        <label for="inquiry-organization" class="block text-xs font-medium text-slate-300 mb-1.5">Unternehmen *</label>
+                        <input id="inquiry-organization" name="organization" type="text" required placeholder="Firmenname" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Mitarbeiteranzahl</label>
-                        <select class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                        <label for="inquiry-employee-count" class="block text-xs font-medium text-slate-300 mb-1.5">Mitarbeiteranzahl</label>
+                        <select id="inquiry-employee-count" name="employeeCount" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
                             <option>10 – 30 Mitarbeitende</option>
                             <option>30 – 100 Mitarbeitende</option>
                             <option>100 – 250 Mitarbeitende</option>
@@ -1661,8 +1716,8 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
             pt: `
                 <div class="grid sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Primäres Trainingsziel</label>
-                        <select class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                        <label for="inquiry-training-goal" class="block text-xs font-medium text-slate-300 mb-1.5">Primäres Trainingsziel</label>
+                        <select id="inquiry-training-goal" name="trainingGoal" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
                             <option>Return-to-Sport nach Verletzung</option>
                             <option>Maximalkraft &amp; Athletik</option>
                             <option>Schmerzfreiheit &amp; Mobility</option>
@@ -1670,8 +1725,8 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Wunschfrequenz</label>
-                        <select class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                        <label for="inquiry-frequency" class="block text-xs font-medium text-slate-300 mb-1.5">Wunschfrequenz</label>
+                        <select id="inquiry-frequency" name="frequency" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
                             <option>1x pro Woche</option>
                             <option>2x pro Woche</option>
                             <option>Erstgespräch &amp; Diagnostik</option>
@@ -1682,12 +1737,12 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
             trainer: `
                 <div class="grid sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Qualifikation / Studium *</label>
-                        <input type="text" required placeholder="z. B. B.A. Sportwissenschaft / Physio" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                        <label for="inquiry-qualification" class="block text-xs font-medium text-slate-300 mb-1.5">Qualifikation / Studium *</label>
+                        <input id="inquiry-qualification" name="qualification" type="text" required placeholder="z. B. B.A. Sportwissenschaft / Physio" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Einsatzmodell</label>
-                        <select class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                        <label for="inquiry-engagement" class="block text-xs font-medium text-slate-300 mb-1.5">Einsatzmodell</label>
+                        <select id="inquiry-engagement" name="engagement" class="glass-input w-full px-3.5 py-2.5 rounded-xl text-sm">
                             <option>Honorarbasis (Freiberuflich)</option>
                             <option>Minijob</option>
                             <option>Praktikum / Werkstudent</option>
@@ -1823,12 +1878,15 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
         // Form endpoint configuration (set via meta tag or fallback to Formspree)
         const FORM_ENDPOINT = (() => {
             const meta = document.querySelector('meta[name="form-endpoint"]');
-            return meta ? meta.content : 'https://formspree.io/f/your-form-id';
+            const endpoint = meta?.content.trim();
+            return endpoint && !endpoint.includes('your-form-id') ? endpoint : null;
         })();
 
         function submitInquiryForm(e) {
             e.preventDefault();
             const form = document.getElementById('glass-inquiry-form');
+            if (!form.reportValidity()) return;
+
             const submitBtn = form.querySelector('button[type="submit"]');
             const statusRegion = document.getElementById('form-status');
 
@@ -1838,6 +1896,21 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
             data._topic = selectedInquiryTopic;
             data._timestamp = new Date().toISOString();
             data._url = window.location.href;
+
+            if (!FORM_ENDPOINT) {
+                const subject = `Rinormotion Anfrage (${selectedInquiryTopic})`;
+                const message = Object.entries(data)
+                    .map(([key, value]) => `${key}: ${value}`)
+                    .join('\n');
+                const emailLink = document.getElementById('form-email-link');
+                emailLink.href = `mailto:kontakt@rinormotion.de?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+                document.getElementById('form-email-fallback').classList.remove('hidden');
+                if (statusRegion) {
+                    statusRegion.textContent = 'Der Online-Versand ist nicht eingerichtet. Du kannst deine Anfrage per E-Mail verfassen.';
+                }
+                emailLink.focus();
+                return;
+            }
 
             // Show loading state
             submitBtn.disabled = true;
@@ -1893,6 +1966,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
             form.reset();
             form.classList.remove('hidden');
             document.getElementById('inquiry-confirmation').classList.add('hidden');
+            document.getElementById('form-email-fallback').classList.add('hidden');
             selectContextPill(selectedInquiryTopic);
         }
 

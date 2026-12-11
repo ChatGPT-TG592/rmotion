@@ -6,9 +6,11 @@ on:
     paths:
       - "index.html"
       - "404.html"
+      - "sw.js"
       - "src/**"
       - "scripts/**"
       - "tests/**"
+      - "tailwind.config.js"
       - ".github/workflows/**"
       - "package.json"
       - "package-lock.json"
@@ -18,9 +20,11 @@ on:
     paths:
       - "index.html"
       - "404.html"
+      - "sw.js"
       - "src/**"
       - "scripts/**"
       - "tests/**"
+      - "tailwind.config.js"
       - ".github/workflows/**"
       - "package.json"
       - "package-lock.json"
