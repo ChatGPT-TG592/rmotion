@@ -154,7 +154,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
         // Parse route from URL (supports both hash and clean URLs)
         function parseRouteFromUrl() {
             const path = window.location.pathname.replace(/^\//, '') || 'home';
-            const hash = window.location.hash.replace(/^#/, '');
+            const hash = window.location.hash.replace(/^#/, '').split(/[?#]/, 1)[0];
             // Priority: hash > pathname > default
             const route = hash || path;
             return routeConfig[route] ? route : 'home';
@@ -258,6 +258,10 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
                 e.preventDefault();
                 navigate(link.dataset.route);
             }
+        });
+
+        window.addEventListener('popstate', () => {
+            navigate(parseRouteFromUrl(), false);
         });
 
         // Inline icon renderer (replaces lucide.createIcons)
@@ -531,47 +535,6 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
         }
     </style>
 
-    <!-- Performance: Web Vitals Monitoring -->
-    <script>
-        // Lightweight Web Vitals tracking (no external dependency)
-        function sendVital(name, value, id) {
-            const data = { name, value: Math.round(value), id, url: location.href, ts: Date.now() };
-            if (navigator.sendBeacon) {
-                navigator.sendBeacon('/api/vitals', JSON.stringify(data));
-            } else {
-                fetch('/api/vitals', { method: 'POST', body: JSON.stringify(data), keepalive: true });
-            }
-        }
-
-        // LCP
-        new PerformanceObserver((list) => {
-            const entries = list.getEntries();
-            const last = entries[entries.length - 1];
-            sendVital('LCP', last.startTime, last.id);
-        }).observe({ type: 'largest-contentful-paint', buffered: true });
-
-        // FID
-        new PerformanceObserver((list) => {
-            const entries = list.getEntries();
-            entries.forEach((entry) => sendVital('FID', entry.processingStart - entry.startTime, entry.id));
-        }).observe({ type: 'first-input', buffered: true });
-
-        // CLS
-        let clsValue = 0;
-        new PerformanceObserver((list) => {
-            const entries = list.getEntries();
-            entries.forEach((entry) => {
-                if (!entry.hadRecentInput) clsValue += entry.value;
-            });
-            sendVital('CLS', clsValue, 'cls');
-        }).observe({ type: 'layout-shift', buffered: true });
-
-        // TTFB
-        new PerformanceObserver((list) => {
-            const entries = list.getEntries();
-            entries.forEach((entry) => sendVital('TTFB', entry.responseStart - entry.requestStart, entry.id));
-        }).observe({ type: 'navigation', buffered: true });
-    </script>
 </head>
 <body class="min-h-screen flex flex-col relative selection:bg-emerald-400 selection:text-obsidian">
 
