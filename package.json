@@ -9,24 +9,25 @@
     "build:icons": "node scripts/build-inline-icons.js",
     "build": "npm run build:css && npm run build:icons",
     "validate:html": "html-validate index.html 404.html",
-    "test:a11y": "node axe-audit.js",
+    "test:a11y": "playwright test tests/a11y.spec.js",
     "test:e2e": "playwright test",
     "lighthouse": "lhci autorun",
     "test": "npm run validate:html && npm run build && npm run test:e2e",
     "check:links": "node scripts/check-links.js"
   },
   "devDependencies": {
-    "@lhci/cli": "^0.13.0",
+    "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.45.0",
     "autoprefixer": "^10.7.1",
     "axe-core": "^4.9.0",
     "html-validate": "^10.0.0",
-    "linkinator": "^5.0.0",
     "lucide": "^1.89.0",
     "postcss": "^8.5.34",
-    "puppeteer": "^22.0.0",
     "serve": "^14.2.0",
     "tailwindcss": "^3.4.19"
+  },
+  "overrides": {
+    "glob": "14.0.6"
   },
   "engines": {
     "node": ">=22"

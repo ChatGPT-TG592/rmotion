@@ -35,3 +35,80 @@ test('skip link targets main content', async ({ page }) => {
   await expect(skipLink).toBeFocused();
   await expect(skipLink).toHaveAttribute('href', '#app-viewport');
 });
+
+test('service worker installs with its precached assets', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+
+  const cacheEntries = await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.ready;
+    await registration.update();
+    const cacheNames = await caches.keys();
+    const appCacheName = cacheNames.find((name) => name.startsWith('rmotion-'));
+    if (!appCacheName) return [];
+
+    const cache = await caches.open(appCacheName);
+    return (await cache.keys()).map((request) => new URL(request.url).pathname);
+  });
+
+  expect(cacheEntries).toContain('/index.html');
+  expect(cacheEntries).toContain('/dist/styles.css');
+  expect(cacheEntries).toContain('/dist/inline-icons.js');
+});
+
+test('keeps unsent contact input when a new version activates', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.locator('[data-route="kontakt"]').click();
+
+  const nameInput = page.locator(
+    '#app-viewport input[placeholder="Vor- und Nachname"]'
+  );
+  await nameInput.fill('Testperson');
+  await page.evaluate(() =>
+    navigator.serviceWorker.dispatchEvent(new Event('controllerchange'))
+  );
+
+  await expect(page.getByRole('status')).toContainText(
+    'Eine neue Version ist verfügbar'
+  );
+  await expect(nameInput).toHaveValue('Testperson');
+});
+
+test('reloads automatically when the contact form has no draft', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.locator('[data-route="kontakt"]').click();
+
+  const reload = page.waitForNavigation({ waitUntil: 'load' });
+  await page.evaluate(() =>
+    navigator.serviceWorker.dispatchEvent(new Event('controllerchange'))
+  );
+  await reload;
+
+  await expect(page.locator('#service-worker-update-notice')).toHaveCount(0);
+});
+
+test('email fallback includes all entered contact details', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-route="kontakt"]').click();
+  await page.locator('#inquiry-name').fill('Testperson');
+  await page.locator('#inquiry-email').fill('test@example.com');
+  await page.locator('#inquiry-phone').fill('01781234567');
+  await page.locator('#inquiry-city').fill('Kreuztal');
+  await page.locator('#inquiry-organization').fill('Testverein');
+  await page.locator('#app-viewport button[type="submit"]').click();
+
+  await expect(page.locator('#form-email-fallback')).toBeVisible();
+  const body = await page
+    .locator('#form-email-link')
+    .getAttribute('href')
+    .then((href) => new URL(href).searchParams.get('body'));
+  expect(body).toContain('name: Testperson');
+  expect(body).toContain('email: test@example.com');
+  expect(body).toContain('organization: Testverein');
+});

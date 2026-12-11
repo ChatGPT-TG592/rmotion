@@ -4,6 +4,10 @@ Repository for the rmotion project.
 
 Project website: https://sites.google.com/view/rinormotion
 
+## Browser updates
+
+The service worker checks for a newer deployed site version whenever the site is opened online. Updated pages and assets are activated automatically; if a contact form contains unsent input, the site waits for the visitor to submit it or choose **Jetzt aktualisieren**. Publishing a new source-code version still requires deploying it to the website host.
+
 ## Licensing
 
 rmotion is distributed under the project-specific **TeamGreis Proprietary Commercial License (TG-PCL-1.0)**.
