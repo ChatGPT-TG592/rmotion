@@ -8,11 +8,12 @@
     "build:css": "npx tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify",
     "build:icons": "node scripts/build-inline-icons.js",
     "build": "npm run build:css && npm run build:icons",
-    "validate:html": "html-validate index.html",
+    "validate:html": "html-validate index.html 404.html",
     "test:a11y": "node axe-audit.js",
     "test:e2e": "playwright test",
     "lighthouse": "lhci autorun",
-    "check:links": "linkinator index.html --skip \"mailto:,tel:,wa.me\" --recurse"
+    "test": "npm run validate:html && npm run build && npm run test:e2e",
+    "check:links": "node scripts/check-links.js"
   },
   "devDependencies": {
     "@lhci/cli": "^0.13.0",
