@@ -10,7 +10,7 @@ const iconMap = {
   'graduation-cap': 'GraduationCap',
   'message-circle': 'MessageCircle',
   'arrow-up-right': 'ArrowUpRight',
-  'instagram': 'Instagram',
+  'instagram': 'Camera',
   'mail': 'Mail',
   'map-pin': 'MapPin',
   'phone': 'Phone',
