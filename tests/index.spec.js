@@ -24,8 +24,43 @@ test('browser back works', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-route="vereine"]').first().click();
   await expect(page).toHaveURL(/\/vereine$/);
+  await expect(page.locator('#app-viewport h1')).toContainText('Athletik, Diagnostik');
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('#app-viewport h1')).toContainText('Bewegung neu gedacht.');
+});
+
+test('navigates forward again after browser back', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-route="vereine"]').first().click();
+  await page.goBack();
+  await expect(page.locator('#app-viewport h1')).toContainText('Bewegung neu gedacht.');
+  await page.goForward();
+  await expect(page).toHaveURL(/\/vereine$/);
+  await expect(page.locator('#app-viewport h1')).toContainText('Athletik, Diagnostik');
+});
+
+test('loads deep-link routes with query parameters', async ({ page }) => {
+  await page.goto('/#vereine?utm_source=test');
+  await expect(page.locator('#app-viewport h1')).toContainText('Athletik, Diagnostik');
+});
+
+test('has no uncaught JavaScript errors across routes', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+
+  await page.goto('/');
+  for (const route of [
+    'vereine',
+    'firmen',
+    'personal-training',
+    'trainer-werden',
+    'kontakt',
+  ]) {
+    await page.locator(`[data-route="${route}"]`).first().click();
+  }
+
+  expect(pageErrors).toEqual([]);
 });
 
 test('skip link targets main content', async ({ page }) => {

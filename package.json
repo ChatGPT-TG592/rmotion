@@ -11,7 +11,7 @@
     "validate:html": "html-validate index.html 404.html",
     "test:a11y": "playwright test tests/a11y.spec.js",
     "test:e2e": "playwright test",
-    "lighthouse": "lhci autorun",
+    "lighthouse": "lhci autorun --config=lighthouserc.json",
     "test": "npm run validate:html && npm run build && npm run test:e2e",
     "check:links": "node scripts/check-links.js"
   },
