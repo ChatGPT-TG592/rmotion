@@ -3,7 +3,11 @@ const axeCore = require('axe-core');
 
 test('page meets WCAG 2.1 AA and axe best-practice checks', async ({ page }) => {
   await page.goto('/');
+  await page.waitForLoadState('domcontentloaded');
+  
+  // Inject axe-core
   await page.addScriptTag({ content: axeCore.source });
+  await page.waitForFunction(() => typeof axe !== 'undefined');
 
   const violations = [];
   for (const route of [
@@ -15,10 +19,12 @@ test('page meets WCAG 2.1 AA and axe best-practice checks', async ({ page }) => 
     'kontakt',
   ]) {
     if (route !== 'home') {
-      await page.locator(`[data-route="${route}"]`).first().click();
+      await page.click(`[data-route="${route}"]`);
+      await page.waitForLoadState('domcontentloaded');
+      await page.waitForTimeout(500);
     }
 
-    const results = await page.evaluate(() =>
+    const results = await page.evaluate(() => 
       axe.run(document, {
         runOnly: {
           type: 'tag',
