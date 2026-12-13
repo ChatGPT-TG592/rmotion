@@ -12,8 +12,8 @@
     <link rel="dns-prefetch" href="https://www.linkedin.com">
 
     <!-- Performance: Preload critical assets -->
-    <link rel="preload" href="/dist/styles.css" as="style">
-    <link rel="preload" href="/dist/inline-icons.js" as="script">
+    <link rel="preload" href="./dist/styles.css" as="style">
+    <link rel="preload" href="./dist/inline-icons.js" as="script">
 
     <!-- Performance: Critical CSS inlined, full CSS loaded async -->
     <style>
@@ -50,11 +50,11 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
 .glass-input:focus{outline:none;background:rgba(255,255,255,.06);border-color:rgba(52,211,153,.55);box-shadow:0 0 0 3px rgba(52,211,153,.15)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
-    <link rel="stylesheet" href="/dist/styles.css" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="/dist/styles.css"></noscript>
+    <link rel="stylesheet" href="./dist/styles.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="./dist/styles.css"></noscript>
 
     <!-- Local Icons (deferred) -->
-    <script src="/dist/inline-icons.js" defer></script>
+    <script src="./dist/inline-icons.js" defer></script>
 
     <!-- Performance: Service Worker Registration -->
     <script>
@@ -104,7 +104,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
             });
 
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+                navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
                     .then((reg) => {
                         return reg.update().then(() => {
                             console.log('Service worker update check complete:', reg.scope);
@@ -653,10 +653,9 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
         function adminForceUpdate() {
             if (confirm('Seite neu laden und Service Worker aktualisieren?')) {
                 if ('serviceWorker' in navigator) {
-                    const registrations = await navigator.serviceWorker.getRegistrations();
-                    for (const reg of registrations) {
-                        await reg.unregister();
-                    }
+                    navigator.serviceWorker.getRegistrations().then(registrations => {
+                        registrations.forEach(reg => reg.unregister());
+                    });
                 }
                 window.location.reload(true);
             }
