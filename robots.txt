@@ -1,0 +1,19 @@
+# robots.txt for Rinormotion
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://rmotion.ebase.ynh.fr/sitemap.xml
+
+# Host
+Host: https://rmotion.ebase.ynh.fr
+
+# Crawl-delay (optional, be polite)
+Crawl-delay: 10
+
+# Disallow admin
+Disallow: /admin
+
+# Allow all static assets
+Allow: /dist/
+Allow: /sw.js
