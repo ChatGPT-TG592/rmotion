@@ -5,19 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Redirecting…</title>
     <script>
-        // GitHub Pages SPA fallback: redirect to index.html with the path as hash
+        // SPA fallback: redirect to index.html with the path as hash
+        // Works for both root domain and subdirectory deployments
         (function() {
             var path = window.location.pathname;
             var search = window.location.search;
             var hash = window.location.hash;
-            // Remove leading slash and redirect to index.html with hash
-            var redirectPath = path.replace(/^\//, '') || 'home';
-            var newUrl = '/#' + redirectPath + search + hash;
+            
+            // Detect base path (subdirectory) from current URL
+            // e.g., /rmotion/vereine -> basePath = /rmotion/
+            var basePath = '/';
+            var pathParts = path.split('/').filter(Boolean);
+            if (pathParts.length > 1) {
+                // Likely a subdirectory deployment
+                basePath = '/' + pathParts[0] + '/';
+            }
+            
+            // Remove base path and redirect to index.html with hash
+            var redirectPath = path.replace(basePath, '') || 'home';
+            var newUrl = basePath + '#' + redirectPath + search + hash;
             window.location.replace(newUrl);
         })();
     </script>
 </head>
 <body>
-    <p>Weiterleitung… <a href="/">Zur Startseite</a></p>
+    <p>Weiterleitung… <a href="./">Zur Startseite</a></p>
 </body>
 </html>

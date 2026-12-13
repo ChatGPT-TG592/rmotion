@@ -1,12 +1,20 @@
-const CACHE_NAME = 'rmotion-v2';
+const CACHE_NAME = 'rmotion-v3';
 const CACHE_PREFIX = 'rmotion-';
+
+const BASE_PATH = self.registration.scope.replace(/\/sw\.js$/, '').replace(self.location.origin, '') || '/';
+
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/404.html',
-  '/dist/styles.css',
-  '/dist/inline-icons.js',
+  BASE_PATH,
+  `${BASE_PATH}index.html`,
+  `${BASE_PATH}404.html`,
+  `${BASE_PATH}dist/styles.css`,
+  `${BASE_PATH}dist/inline-icons.js`,
 ];
+
+function getBasePath(url) {
+  const path = new URL(url).pathname;
+  return path.startsWith(BASE_PATH) ? BASE_PATH : '/';
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -37,12 +45,13 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
+  const basePath = getBasePath(request.url);
 
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
 
   const isHtml = request.headers.get('accept')?.includes('text/html');
   const isStaticAsset =
-    url.pathname.startsWith('/dist/') ||
+    url.pathname.startsWith(`${basePath}dist/`) ||
     /\.(?:css|js|xml|txt)$/.test(url.pathname);
 
   if (!isHtml && !isStaticAsset) return;
@@ -69,7 +78,7 @@ self.addEventListener('fetch', (event) => {
         if (cached) return cached;
 
         if (isHtml) {
-          const appShell = await cache.match('/index.html');
+          const appShell = await cache.match(`${basePath}index.html`);
           if (appShell) return appShell;
         }
 
