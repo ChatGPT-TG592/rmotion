@@ -18,6 +18,8 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    env:
+      BASE_PATH: "/rmotion/"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,6 +35,21 @@ jobs:
 
       - name: Build CSS and Icons
         run: npm run build
+
+      - name: Inject base path into index.html
+        run: |
+          sed -i "s|const BASE_PATH = '/';|const BASE_PATH = '${BASE_PATH}';|" index.html
+          sed -i "s|BASE_PATH = '/'|BASE_PATH = '${BASE_PATH}'|g" index.html
+          # Update canonical URLs and asset paths for GitHub Pages
+          sed -i "s|canonical: '/'|canonical: '${BASE_PATH}'|g" index.html
+          sed -i "s|canonical: '/vereine'|canonical: '${BASE_PATH}vereine'|g" index.html
+          sed -i "s|canonical: '/firmen'|canonical: '${BASE_PATH}firmen'|g" index.html
+          sed -i "s|canonical: '/personal-training'|canonical: '${BASE_PATH}personal-training'|g" index.html
+          sed -i "s|canonical: '/trainer-werden'|canonical: '${BASE_PATH}trainer-werden'|g" index.html
+          sed -i "s|canonical: '/kontakt'|canonical: '${BASE_PATH}kontakt'|g" index.html
+          sed -i "s|canonical: '/impressum'|canonical: '${BASE_PATH}impressum'|g" index.html
+          sed -i "s|canonical: '/datenschutz'|canonical: '${BASE_PATH}datenschutz'|g" index.html
+          sed -i "s|canonical: '/admin'|canonical: '${BASE_PATH}admin'|g" index.html
 
       - name: Validate HTML
         run: npm run validate:html

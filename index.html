@@ -118,42 +118,45 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
     </script>
 
     <script>
+        // Base path for deployment (injected at build time: '/' for root, '/rmotion/' for GitHub Pages)
+        const BASE_PATH = '/';
+
         // Route configuration with metadata for SEO and browser history
         const routeConfig = {
             home: {
                 title: 'Rinormotion — Athletik, Reha & Performance | Liquid Glass Edition',
                 description: 'Ganzheitliche Sportwissenschaft & Sportphysiotherapie unter der Leitung von Rinor Maxhuni. Maßgeschneiderte Systeme für Sportvereine, zukunftsorientierte Unternehmen und 1:1 Performance.',
-                canonical: '/'
+                canonical: BASE_PATH
             },
             vereine: {
                 title: 'Vereine & Mannschaften — Athletik, Diagnostik & Prävention | Rinormotion',
                 description: 'Sportwissenschaftliche Athletik- & Schnelligkeitstraining, objektive Leistungsdiagnostik sowie strukturierte Verletzungsprävention (Return-to-Play) für Fußball, Handball, Basketball & Leichtathletik.',
-                canonical: '/vereine'
+                canonical: BASE_PATH + 'vereine'
             },
             firmen: {
                 title: 'Firmen & Corporate Health — BGM, MedX & Active Breaks | Rinormotion',
                 description: 'Modernes Betriebliches Gesundheitsmanagement für Arbeitgeber: Medizinisches MedX-Rückenkonzept direkt vor Ort, Active Breaks, Ergonomie-Coaching & Krankenkassen-finanzierte Präventionskurse.',
-                canonical: '/firmen'
+                canonical: BASE_PATH + 'firmen'
             },
             'personal-training': {
                 title: '1:1 Personal Training & Sportphysiotherapie | Rinormotion',
                 description: 'Kompromisslose Einzelbetreuung für ambitionierte Athleten, Führungskräfte und Klienten nach Verletzungen. Return-to-Sport, Maximalkraft, Schmerzfreiheit & Mobility.',
-                canonical: '/personal-training'
+                canonical: BASE_PATH + 'personal-training'
             },
             'trainer-werden': {
                 title: 'Trainer werden — Karriere & Academy im Rinormotion Netzwerk',
                 description: 'Für Sportstudierende, Physiotherapeuten und ambitionierte Coaches: Direktes Mentoring durch Rinor Maxhuni, Praxiseinsätze bei Vereinen & Firmen sowie flexible Honorar- und Minijob-Modelle.',
-                canonical: '/trainer-werden'
+                canonical: BASE_PATH + 'trainer-werden'
             },
             kontakt: {
                 title: 'Kontakt & Projektanfrage | Rinormotion',
                 description: 'Direkter Kontakt zu Rinor Maxhuni. Wähle dein Thema – das Formular passt sich automatisch an. WhatsApp, Telefon, E-Mail oder Projektanfrage.',
-                canonical: '/kontakt'
+                canonical: BASE_PATH + 'kontakt'
             },
             admin: {
                 title: 'Admin Dashboard | Rinormotion',
                 description: 'Passwortgeschützter Administrationsbereich für Rinormotion.',
-                canonical: '/admin',
+                canonical: BASE_PATH + 'admin',
                 noIndex: true
             }
         };
@@ -209,7 +212,7 @@ body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"SF 
 
             if (pushState) {
                 const config = routeConfig[route] || routeConfig.home;
-                const url = config.canonical === '/' ? '/' : config.canonical;
+                const url = config.canonical === BASE_PATH ? BASE_PATH : config.canonical;
                 history.pushState({ route }, '', url);
             }
 
