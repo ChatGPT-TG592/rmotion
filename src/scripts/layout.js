@@ -34,10 +34,6 @@ export function renderHeader() {
               <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </button>
           </div>
-
-          <button id="mobile-menu-btn" class="lg:hidden liquid-glass-interactive p-2 rounded-xl" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobile-dock">
-            <i data-lucide="menu" class="w-6 h-6 text-white"></i>
-          </button>
         </div>
       </div>
     </nav>
@@ -132,28 +128,30 @@ export function renderFooter() {
 
 export function renderMobileDock() {
   return `
-    <div class="liquid-glass-dock border-t border-white/10">
-      <div class="flex items-center justify-around h-16">
-        <button data-route="home" class="mobile-dock-btn flex flex-col items-center gap-1 px-3 py-2 rounded-xl text-slate-400" aria-label="Startseite" aria-selected="true">
-          <i data-lucide="compass" class="w-5 h-5"></i>
-          <span class="text-[10px] font-medium">Start</span>
-        </button>
-        <button data-route="vereine" class="mobile-dock-btn flex flex-col items-center gap-1 px-3 py-2 rounded-xl text-slate-400" aria-label="Vereine" aria-selected="false">
-          <i data-lucide="trophy" class="w-5 h-5"></i>
-          <span class="text-[10px] font-medium">Vereine</span>
-        </button>
-        <button data-route="firmen" class="mobile-dock-btn flex flex-col items-center gap-1 px-3 py-2 rounded-xl text-slate-400" aria-label="Firmen" aria-selected="false">
-          <i data-lucide="building-2" class="w-5 h-5"></i>
-          <span class="text-[10px] font-medium">Firmen</span>
-        </button>
-        <button data-route="personal-training" class="mobile-dock-btn flex flex-col items-center gap-1 px-3 py-2 rounded-xl text-slate-400" aria-label="1:1 Coaching" aria-selected="false">
-          <i data-lucide="activity" class="w-5 h-5"></i>
-          <span class="text-[10px] font-medium">1:1</span>
-        </button>
-        <button data-route="kontakt" class="mobile-dock-btn flex flex-col items-center gap-1 px-3 py-2 rounded-xl text-slate-400" aria-label="Kontakt" aria-selected="false">
-          <i data-lucide="message-circle" class="w-5 h-5"></i>
-          <span class="text-[10px] font-medium">Kontakt</span>
-        </button>
+    <div class="fixed bottom-0 left-0 right-0 z-50 md:hidden px-4 pb-4 safe-bottom" aria-label="Hauptnavigation mobil">
+      <div class="liquid-glass rounded-[28px] p-1.5 max-w-xl mx-auto shadow-2xl border border-white/15">
+        <div class="flex items-center justify-around h-12">
+          <button data-route="home" class="mobile-dock-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-400" aria-label="Startseite" aria-selected="true">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Start</span>
+          </button>
+          <button data-route="vereine" class="mobile-dock-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-400" aria-label="Vereine" aria-selected="false">
+            <i data-lucide="trophy" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Vereine</span>
+          </button>
+          <button data-route="firmen" class="mobile-dock-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-400" aria-label="Firmen" aria-selected="false">
+            <i data-lucide="building-2" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Firmen</span>
+          </button>
+          <button data-route="personal-training" class="mobile-dock-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-400" aria-label="1:1 Coaching" aria-selected="false">
+            <i data-lucide="activity" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">1:1</span>
+          </button>
+          <button data-route="kontakt" class="mobile-dock-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-slate-400" aria-label="Kontakt" aria-selected="false">
+            <i data-lucide="message-circle" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Kontakt</span>
+          </button>
+        </div>
       </div>
     </div>
   `;
@@ -163,17 +161,4 @@ export function initLayout() {
   document.getElementById('site-header').innerHTML = renderHeader();
   document.getElementById('site-footer').innerHTML = renderFooter();
   document.getElementById('mobile-dock').innerHTML = renderMobileDock();
-
-  const menuBtn = document.getElementById('mobile-menu-btn');
-  const mobileDock = document.getElementById('mobile-dock');
-  if (menuBtn && mobileDock) {
-    menuBtn.addEventListener('click', () => {
-      const isOpen = mobileDock.classList.toggle('translate-y-full');
-      menuBtn.setAttribute('aria-expanded', !isOpen);
-      menuBtn.innerHTML = isOpen
-        ? '<i data-lucide="x" class="w-6 h-6 text-white"></i>'
-        : '<i data-lucide="menu" class="w-6 h-6 text-white"></i>';
-      if (window.renderIcons) window.renderIcons(menuBtn);
-    });
-  }
 }

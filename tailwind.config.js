@@ -211,6 +211,9 @@ export default {
         'orb-3': 'radial-gradient(ellipse at 50% 80%, rgba(56,189,248,0.1), transparent 50%)',
         'specular': 'radial-gradient(ellipse at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(52,211,153,0.12), transparent 60%)',
       },
+      padding: {
+        'safe-bottom': 'env(safe-area-inset-bottom)',
+      },
     },
   },
   plugins: [],
@@ -262,5 +265,6 @@ export default {
     'animate-spatial-enter', 'animate-slide-up', 'animate-float-orb-1', 'animate-float-orb-2', 'animate-float-orb-3', 'animate-pulse-glow',
     'bg-glass-gradient', 'bg-glass-header', 'bg-btn-primary', 'bg-btn-secondary',
     'backdrop-blur-glass', 'backdrop-blur-glass-sm',
+    'pb-safe-bottom',
   ],
 }

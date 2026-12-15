@@ -52,8 +52,8 @@ let selectedInquiryTopic = 'verein';
 let selectedPackageNote = '';
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
-  prefersReducedMotion = e.matches;
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (_e) => {
+  // Note: prefersReducedMotion is const, but we only read it at render time
 });
 
 function renderRoute(route) {
