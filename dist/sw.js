@@ -1,21 +1,37 @@
 // Service Worker for Rinormotion
-// Version: v5 (bump on deploy)
-const CACHE_NAME = 'rmotion-v5';
+// Version: v6 (bump on deploy)
+// Works with any base path: /, /repo-name/, /subdir/
+const CACHE_NAME = 'rmotion-v6';
 
+// Get base path from registration scope
+function getBasePath() {
+  const scope = registration.scope;
+  const origin = location.origin;
+  const path = scope.replace(origin, '').replace(/\/$/, '');
+  return path ? path + '/' : '/';
+}
+
+const BASE_PATH = getBasePath();
+
+// Assets to cache on install
+const STATIC_ASSETS = [
+  BASE_PATH,
+  BASE_PATH + 'index.html',
+  BASE_PATH + 'manifest.webmanifest',
+  BASE_PATH + 'favicon.svg',
+  BASE_PATH + 'sw.js'
+];
+
+// Install - cache static assets
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll([
-        './',
-        './index.html',
-        './manifest.webmanifest',
-        './favicon.svg',
-        './sw.js'
-      ].map(url => new Request(url, { credentials: 'same-origin' })));
+      return cache.addAll(STATIC_ASSETS.map(url => new Request(url, { credentials: 'same-origin' })));
     }).then(() => self.skipWaiting())
   );
 });
 
+// Activate - clean old caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
@@ -28,13 +44,18 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Fetch - network first for HTML, cache first for static assets
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
-
+  
+  // Skip non-GET requests
   if (request.method !== 'GET') return;
+  
+  // Skip external requests
   if (url.origin !== location.origin) return;
-
+  
+  // HTML pages - network first with offline fallback
   if (request.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
       fetch(request)
@@ -45,13 +66,19 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
+        .catch(() => {
+          // Try cache, then fallback to index.html for SPA routing
+          return caches.match(request).then((cached) => 
+            cached || caches.match(BASE_PATH + 'index.html')
+          );
+        })
     );
     return;
   }
-
-  if (request.destination === 'style' ||
-      request.destination === 'script' ||
+  
+  // Static assets (CSS, JS, images, fonts, manifest) - cache first
+  if (request.destination === 'style' || 
+      request.destination === 'script' || 
       request.destination === 'image' ||
       request.destination === 'font' ||
       request.destination === 'manifest') {
@@ -69,17 +96,20 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-
+  
+  // API/Formspree - network only
   if (url.pathname.includes('formspree')) {
     event.respondWith(fetch(request));
     return;
   }
-
+  
+  // Default - network first
   event.respondWith(
     fetch(request).catch(() => caches.match(request))
   );
 });
 
+// Handle messages from clients
 self.addEventListener('message', (event) => {
   if (event.data === 'skipWaiting') {
     self.skipWaiting();

@@ -32,6 +32,17 @@ import {
   adminLogin
 } from './scripts/utils.js';
 
+// Handle GitHub Pages 404 redirect (must run before any other code)
+(function() {
+  const basePath = getBasePath();
+  const redirectParam = new URLSearchParams(window.location.search).get('redirect');
+  if (redirectParam) {
+    // Remove the redirect param and navigate to the intended route
+    const cleanUrl = basePath + decodeURIComponent(redirectParam);
+    window.history.replaceState({}, '', cleanUrl);
+  }
+})();
+
 // console.log('[Rinormotion] main.js loaded');
 
 // eslint-disable-next-line no-unused-vars -- reassigned in navigate()
