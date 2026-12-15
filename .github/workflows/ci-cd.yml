@@ -1,0 +1,180 @@
+name: Rinormotion CI/CD
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+env:
+  NODE_VERSION: '20.x'
+
+jobs:
+  lint-and-test:
+    name: Lint & Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint JavaScript (ESLint)
+        run: npx eslint src/ --ext .js --max-warnings 0
+
+      - name: Validate HTML
+        run: npx html-validate dist/index.html
+
+      - name: Check for syntax errors
+        run: |
+          node --check src/main.js
+          node --check src/scripts/routes.js
+          node --check src/scripts/views.js
+          node --check src/scripts/layout.js
+          node --check src/scripts/utils.js
+          node --check scripts/build-icons.js
+          node --check scripts/build-sitemap.js
+
+  build:
+    name: Build Production
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build icons
+        run: npm run build:icons
+
+      - name: Build sitemap
+        run: npm run build:sitemap
+
+      - name: Build production
+        run: npm run build
+
+      - name: Validate build output
+        run: |
+          test -f dist/index.html
+          test -f dist/assets/js/main-*.js
+          test -f dist/assets/js/utils-*.js
+          test -f dist/assets/css/main-*.css
+          test -f dist/sw.js
+          test -f dist/manifest.webmanifest
+          test -f dist/sitemap.xml
+
+      - name: Validate HTML
+        run: npx html-validate dist/index.html
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7
+
+  deploy-preview:
+    name: Deploy Preview
+    needs: build
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Deploy to Netlify Preview
+        uses: nwtgck/actions-netlify@v3
+        with:
+          publish-dir: './dist'
+          production-branch: master
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          deploy-message: "Preview from PR #${{ github.event.number }}"
+          enable-pull-request-comment: true
+          enable-commit-comment: true
+          overwrites-pull-request-comment: true
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+
+  deploy-production:
+    name: Deploy Production
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Deploy to production
+        run: |
+          echo "Deploy to production server..."
+          # Add your deployment commands here
+          # Example: rsync, scp, or cloud provider CLI
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+
+  bundle-analyzer:
+    name: Bundle Analysis
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build with analysis
+        run: ANALYZE=true npm run build
+        env:
+          ANALYZE: true
+
+      - name: Upload bundle report
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-report
+          path: bundle-report.html
+          retention-days: 7
+
+  notify:
+    name: Notify
+    needs: [deploy-production, deploy-preview]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send notification
+        if: failure()
+        run: |
+          echo "Workflow failed - check GitHub Actions"
+          # Add Slack/Discord/Email notification here

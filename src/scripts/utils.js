@@ -113,6 +113,7 @@ export function updateAssistantUI() {
   }
 }
 
+// eslint-disable-next-line no-unused-vars -- reassigned in selectContextPill() and openInquiry()
 let selectedInquiryTopic = 'verein';
 
 export function selectContextPill(topic) {
@@ -176,7 +177,6 @@ export function selectContextPill(topic) {
   }
 }
 
-let companyEmployeeCount = 45;
 
 export function updateEmployeeEstimator() {
   const select = document.getElementById('employee-select');
@@ -274,7 +274,7 @@ export function resetInquiryForm() {
   selectContextPill('verein');
 }
 
-export function openInquiry(topic, packageNote = '') {
+export function openInquiry(topic, _packageNote = '') {
   selectedInquiryTopic = topic;
   if (window.navigate) window.navigate('kontakt');
 }
@@ -299,6 +299,7 @@ export function toggleGlassFaq(btn) {
 }
 
 const ADMIN_PASSWORD_HASH = 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3';
+// eslint-disable-next-line no-unused-vars -- reassigned in adminLogout()
 let adminSession = false;
 
 async function hashPassword(password) {

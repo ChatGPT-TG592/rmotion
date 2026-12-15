@@ -5,7 +5,6 @@ import { renderIcons } from './scripts/icons.js';
 import { initLayout } from './scripts/layout.js';
 import {
   bindSpecularGlassTracking,
-  assistantState,
   setAssistantGoal,
   setAssistantLevel,
   setAssistantPain,
@@ -33,12 +32,13 @@ import {
   adminLogin
 } from './scripts/utils.js';
 
-console.log('[Rinormotion] main.js loaded');
+// console.log('[Rinormotion] main.js loaded');
 
-let activeRoute = 'home';
+// eslint-disable-next-line no-unused-vars -- reassigned in navigate()
+const activeRoute = 'home';
+// eslint-disable-next-line prefer-const -- reassigned in navigate()
 let selectedInquiryTopic = 'verein';
 let selectedPackageNote = '';
-let companyEmployeeCount = 45;
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (e) => {
@@ -144,13 +144,13 @@ function initLayoutComponents() {
 
 document.addEventListener('DOMContentLoaded', () => {
   try {
-    console.log('[Rinormotion] DOMContentLoaded fired');
+    // console.log('[Rinormotion] DOMContentLoaded fired');
     initLayoutComponents();
     const initialRoute = parseRouteFromUrlLocal();
     activeRoute = initialRoute;
     updateDocumentMeta(initialRoute);
     renderRoute(initialRoute);
-    console.log('[Rinormotion] Initialization complete, route:', initialRoute);
+    // console.log('[Rinormotion] Initialization complete, route:', initialRoute);
   } catch (err) {
     console.error('[Rinormotion] Initialization error:', err);
     showFatalError(err);
