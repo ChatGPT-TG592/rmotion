@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://rmotion.ebase.ynh.fr/rmotion/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1</priority>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rmotion.ebase.ynh.fr/rmotion/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rmotion.ebase.ynh.fr/rmotion/" />
+  </url>
+  <url>
+    <loc>https://rmotion.ebase.ynh.fr/rmotion/vereine</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rmotion.ebase.ynh.fr/rmotion/vereine" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rmotion.ebase.ynh.fr/rmotion/vereine" />
+  </url>
+  <url>
+    <loc>https://rmotion.ebase.ynh.fr/rmotion/firmen</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rmotion.ebase.ynh.fr/rmotion/firmen" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rmotion.ebase.ynh.fr/rmotion/firmen" />
+  </url>
+  <url>
+    <loc>https://rmotion.ebase.ynh.fr/rmotion/personal-training</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rmotion.ebase.ynh.fr/rmotion/personal-training" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rmotion.ebase.ynh.fr/rmotion/personal-training" />
+  </url>
+  <url>
+    <loc>https://rmotion.ebase.ynh.fr/rmotion/trainer-werden</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rmotion.ebase.ynh.fr/rmotion/trainer-werden" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rmotion.ebase.ynh.fr/rmotion/trainer-werden" />
+  </url>
+  <url>
+    <loc>https://rmotion.ebase.ynh.fr/rmotion/kontakt</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rmotion.ebase.ynh.fr/rmotion/kontakt" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rmotion.ebase.ynh.fr/rmotion/kontakt" />
+  </url>
+  <url>
+    <loc>https://rmotion.ebase.ynh.fr/rmotion/impressum</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rmotion.ebase.ynh.fr/rmotion/impressum" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rmotion.ebase.ynh.fr/rmotion/impressum" />
+  </url>
+  <url>
+    <loc>https://rmotion.ebase.ynh.fr/rmotion/datenschutz</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="de" href="https://rmotion.ebase.ynh.fr/rmotion/datenschutz" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rmotion.ebase.ynh.fr/rmotion/datenschutz" />
+  </url>
+</urlset>

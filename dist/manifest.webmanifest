@@ -1,0 +1,22 @@
+{
+  "name": "Rinormotion – Sportwissenschaft & Reha",
+  "short_name": "Rinormotion",
+  "description": "Ganzheitliche Sportwissenschaft & Sportphysiotherapie unter Leitung von Rinor Maxhuni. Vereine, Firmen & 1:1 Performance.",
+  "start_url": "/rmotion/",
+  "scope": "/rmotion/",
+  "display": "standalone",
+  "background_color": "#0a1620",
+  "theme_color": "#0a1620",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["health", "fitness", "sports", "medical"],
+  "lang": "de",
+  "dir": "ltr"
+}

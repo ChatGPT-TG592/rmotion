@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a1620">
+  <meta name="color-scheme" content="dark">
+
+  <base href="%BASE_PATH%">
+
+  <link rel="preconnect" href="https://formspree.io" crossorigin>
+  <link rel="dns-prefetch" href="https://formspree.io">
+
+  %CRITICAL_CSS%
+
+  <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rinormotion">
+
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+
+  <meta name="form-endpoint" content="https://formspree.io/f/your-form-id">
+
+  <title>Rinormotion &ndash; Sportwissenschaft &amp; Reha</title>
+  <meta name="description" content="Ganzheitliche Sportwissenschaft &amp; Sportphysiotherapie unter Leitung von Rinor Maxhuni. Vereine, Firmen &amp; 1:1 Performance.">
+</head>
+<body class="bg-rino-950 text-white antialiased">
+  <a href="#app-viewport" class="skip-link">Zum Hauptinhalt springen</a>
+
+  <div id="aria-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header id="site-header" class="fixed top-0 left-0 right-0 z-50"></header>
+
+  <main id="app-viewport" class="pt-16 pb-20 sm:pt-20 min-h-screen"></main>
+
+  <footer id="site-footer" class="relative"></footer>
+
+  <nav id="mobile-dock" class="fixed bottom-0 left-0 right-0 z-50 md:hidden" aria-label="Hauptnavigation mobil"></nav>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .then(reg => console.log('[SW] registered:', reg.scope))
+          .catch(err => console.warn('[SW] registration failed:', err));
+      });
+    }
+  </script>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

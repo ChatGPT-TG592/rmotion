@@ -1,0 +1,26 @@
+{
+  "name": "rmotion",
+  "version": "2.0.0",
+  "description": "Rinormotion – Athletik, Reha & Performance",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build:icons": "node scripts/build-icons.js",
+    "build:sitemap": "node scripts/build-sitemap.js",
+    "build:all": "npm run build:icons && npm run build:sitemap && npm run build",
+    "validate": "html-validate dist/index.html"
+  },
+  "devDependencies": {
+    "html-validate": "^10.0.0",
+    "lucide-static": "^0.400.0",
+    "tailwindcss": "^3.4.0",
+    "terser": "^5.51.4",
+    "vite": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
